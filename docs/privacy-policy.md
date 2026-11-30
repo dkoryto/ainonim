@@ -1,9 +1,9 @@
 # Polityka prywatności AInonim / AInonim Privacy Policy
 
-Obowiązuje od: 22 listopada 2026 r. · Effective date: 22 November 2026
-
-Wydawca rozszerzenia / Publisher: [[DO UZUPEŁNIENIA: nazwa wydawcy (osoba lub firma) i adres]]
-Kontakt / Contact: [[DO UZUPEŁNIENIA: e-mail kontaktowy]]
+- Obowiązuje od / Effective date: 30 listopada 2026 r. / 30 November 2026
+- Wydawca rozszerzenia / Publisher: Dariusz Koryto
+- Kontakt / Contact: [dk@8c.pl](mailto:dk@8c.pl)
+- Aktualna wersja / Current version: <https://dkoryto.github.io/ainonim/privacy/>
 
 English version below.
 
@@ -110,9 +110,11 @@ ograniczonego użytkowania (Limited Use).
 
 Przywracanie oryginałów, zapamiętywanie danych rozmów i automatyczne maskowanie przy wysyłce
 działają w: ChatGPT (`chatgpt.com`, `chat.openai.com`), Claude.ai (`claude.ai`), Gemini
-(`gemini.google.com`), Grok (`grok.com`) i Perplexity (`perplexity.ai`). Na pozostałych stronach
+(`gemini.google.com`), Grok (`grok.com`), Perplexity (`perplexity.ai`), Kimi (`kimi.com`,
+`kimi.moonshot.cn`), DeepSeek (`chat.deepseek.com`), Mistral Le Chat (`chat.mistral.ai`), Microsoft
+Copilot (`copilot.microsoft.com`, `copilot.com`) i Qwen (`chat.qwen.ai`). Na pozostałych stronach
 działa wykrywanie i ręczne maskowanie w polach tekstowych. AInonim nie jest powiązany z OpenAI,
-Anthropic, Google, xAI ani Perplexity.
+Anthropic, Google, xAI, Perplexity, Moonshot AI, DeepSeek, Mistral AI, Microsoft ani Alibaba.
 
 ### Ograniczenia
 
@@ -123,7 +125,7 @@ Anthropic, Google, xAI ani Perplexity.
   odpowiedziach nie są nigdzie wysyłane przez rozszerzenie, ale są wyświetlane w samej stronie,
   więc jej skrypty mogą je odczytać, tak jak wszystko inne, co widzisz na tej stronie.
 
-Szczegóły: [model zagrożeń](THREAT_MODEL.md).
+Szczegóły: [model zagrożeń](https://github.com/dkoryto/ainonim/blob/main/docs/THREAT_MODEL.md).
 
 ### Dzieci
 
@@ -137,7 +139,7 @@ przetwarzania danych, opiszemy to także w informacjach o wydaniu rozszerzenia.
 
 ### Kontakt
 
-Pytania o prywatność: [[DO UZUPEŁNIENIA: e-mail kontaktowy]].
+Pytania o prywatność: [dk@8c.pl](mailto:dk@8c.pl).
 
 ---
 
@@ -242,8 +244,11 @@ Use requirements.
 
 Restoring originals, remembering conversation data and automatic masking on send work on: ChatGPT
 (`chatgpt.com`, `chat.openai.com`), Claude.ai (`claude.ai`), Gemini (`gemini.google.com`), Grok
-(`grok.com`) and Perplexity (`perplexity.ai`). On other sites, detection and manual masking in text
-fields work. AInonim is not affiliated with OpenAI, Anthropic, Google, xAI or Perplexity.
+(`grok.com`), Perplexity (`perplexity.ai`), Kimi (`kimi.com`, `kimi.moonshot.cn`), DeepSeek
+(`chat.deepseek.com`), Mistral Le Chat (`chat.mistral.ai`), Microsoft Copilot
+(`copilot.microsoft.com`, `copilot.com`) and Qwen (`chat.qwen.ai`). On other sites, detection and
+manual masking in text fields work. AInonim is not affiliated with OpenAI, Anthropic, Google, xAI,
+Perplexity, Moonshot AI, DeepSeek, Mistral AI, Microsoft or Alibaba.
 
 ### Limits
 
@@ -254,7 +259,7 @@ fields work. AInonim is not affiliated with OpenAI, Anthropic, Google, xAI or Pe
   are never sent anywhere by the extension, but they are displayed inside the page itself, so the
   page's scripts can read them, like anything else you see on that page.
 
-Details (in Polish): [threat model](THREAT_MODEL.md).
+Details (in Polish): [threat model](https://github.com/dkoryto/ainonim/blob/main/docs/THREAT_MODEL.md).
 
 ### Children
 
@@ -268,4 +273,4 @@ release notes of the extension will say so too.
 
 ### Contact
 
-Privacy questions: [[DO UZUPEŁNIENIA: e-mail kontaktowy]].
+Privacy questions: [dk@8c.pl](mailto:dk@8c.pl).

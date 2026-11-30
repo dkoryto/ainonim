@@ -1,0 +1,9 @@
+# GitHub Pages site (https://dkoryto.github.io/ainonim/), built by .github/workflows/pages.yml.
+# privacy/index.md is copied in from docs/privacy-policy.md at build time; edit that file instead.
+title: AInonim
+description: Rozszerzenie Chrome, które lokalnie maskuje polskie dane osobowe przed wysłaniem do czatu AI.
+lang: pl
+theme: jekyll-theme-primer
+markdown: kramdown
+kramdown:
+  input: GFM
