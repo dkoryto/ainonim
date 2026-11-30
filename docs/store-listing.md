@@ -114,8 +114,8 @@ Trzy oświadczenia (zaznaczyć wszystkie):
 - I do not use or transfer user data for purposes that are unrelated to my item's single purpose.
 - I do not use or transfer user data to determine creditworthiness or for lending purposes.
 
-Adres polityki prywatności: publiczna wersja `docs/privacy-policy.md`:
-[[DO UZUPEŁNIENIA: publiczny adres URL polityki prywatności]].
+Adres polityki prywatności: <https://dkoryto.github.io/ainonim/privacy/> (publiczna wersja `docs/privacy-policy.md`, publikowana
+przez workflow `.github/workflows/pages.yml`).
 
 ### Zrzuty ekranu (1280×800) i wideo
 
@@ -173,15 +173,14 @@ sklep.
 - [ ] Konto dewelopera Chrome Web Store i jednorazowa opłata rejestracyjna.
 - [ ] Deklaracja „trader / non-trader” (wymóg UE, DSA); jako trader podać dane kontaktowe, które
       będą publiczne.
-- [ ] Kontaktowy e-mail wydawcy (zweryfikowany w panelu): [[DO UZUPEŁNIENIA: e-mail kontaktowy]].
-- [ ] Nazwa wydawcy w polityce prywatności: [[DO UZUPEŁNIENIA: nazwa wydawcy (osoba lub firma) i adres]].
-- [ ] Opublikowanie polityki prywatności pod stałym publicznym adresem i wpisanie go w panelu:
-      [[DO UZUPEŁNIENIA: publiczny adres URL polityki prywatności]].
-- [ ] Potwierdzenie daty wejścia w życie polityki (wpisano 22 listopada 2026 r.) albo jej zmiana
-      na dzień publikacji.
-- [ ] Licencja: `package.json` deklaruje MIT, ale w repozytorium nie ma pliku `LICENSE`;
-      [[DO UZUPEŁNIENIA: licencja i plik LICENSE]].
-- [ ] Strona domowa / wsparcia w panelu (opcjonalne): [[DO UZUPEŁNIENIA: adres strony]].
+- [ ] Kontaktowy e-mail wydawcy (zweryfikowany w panelu): dk@8c.pl, ten sam co w polityce.
+- [x] Nazwa wydawcy w polityce prywatności: Dariusz Koryto (bez adresu, status non-trader).
+- [ ] Włączenie GitHub Pages (Settings → Pages → Source: GitHub Actions) i wpisanie w panelu adresu
+      polityki: <https://dkoryto.github.io/ainonim/privacy/>.
+- [x] Data wejścia w życie polityki: 30 listopada 2026 r.
+- [x] Licencja: MIT, plik `LICENSE` w repozytorium.
+- [ ] Strona domowa / wsparcia w panelu (opcjonalne): <https://dkoryto.github.io/ainonim/> albo
+      <https://github.com/dkoryto/ainonim/issues>.
 - [ ] Wgranie zipa z `npm run zip` (sprawdza paczkę skryptem `check-production-build.js`).
 
 ---
@@ -291,7 +290,7 @@ Tick all three certifications:
 - I do not use or transfer user data for purposes that are unrelated to my item's single purpose.
 - I do not use or transfer user data to determine creditworthiness or for lending purposes.
 
-Privacy policy URL: [[DO UZUPEŁNIENIA: publiczny adres URL polityki prywatności]].
+Privacy policy URL: <https://dkoryto.github.io/ainonim/privacy/>.
 
 ### Screenshot captions
 

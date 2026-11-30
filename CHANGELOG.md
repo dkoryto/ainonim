@@ -5,6 +5,13 @@ wersje: [SemVer](https://semver.org/lang/pl/).
 
 ## [Unreleased]
 
+### Zmienione
+
+- Polityka prywatności gotowa do publikacji: wydawca, e-mail kontaktowy, data 30 listopada 2026 r.
+  i pełna lista dziesięciu obsługiwanych czatów (doszły Kimi, DeepSeek, Mistral Le Chat, Microsoft
+  Copilot i Qwen). Workflow `pages.yml` publikuje ją na GitHub Pages pod adresem
+  <https://dkoryto.github.io/ainonim/privacy/>, podanym w `docs/store-listing.md`.
+
 ## [0.5.2] - 2026-11-25
 
 Bez zmian w działaniu wtyczki.

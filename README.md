@@ -141,7 +141,8 @@ urządzenia tego samego konta.
 - Dziennik (`storage.local`, najwyżej 1000 wpisów) zapisuje czas, nazwę hosta i liczby, nigdy
   wartości ani znaczniki. Skrypt na stronie może wpis dodać, ale nie może dziennika odczytać.
 
-Pełna polityka: [docs/privacy-policy.md](docs/privacy-policy.md). Analiza zagrożeń:
+Pełna polityka: [docs/privacy-policy.md](docs/privacy-policy.md), opublikowana pod adresem
+<https://dkoryto.github.io/ainonim/privacy/>. Analiza zagrożeń:
 [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md).
 
 ## Jak to działa
