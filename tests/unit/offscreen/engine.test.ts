@@ -146,4 +146,24 @@ describe('createEngineHandler', () => {
       error: 'offscreen: Error: Malformed restore result from Python',
     });
   });
+
+  it('never logs the raw error message or user text to the console', async () => {
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const engine = fakeEngine({
+      analyze: () => {
+        throw new Error('ValueError: Jan Kowalski 50810112354');
+      },
+    });
+    const handle = createEngineHandler(Promise.resolve(engine));
+
+    await handle({
+      type: 'ainonim/offscreen-analyze',
+      id: '1',
+      text: 'Jan Kowalski 50810112354',
+      mapping: {},
+    });
+
+    expect(logged).toHaveBeenCalledWith('ainonim engine error:', 'Error');
+    expect(JSON.stringify(logged.mock.calls)).not.toMatch(/Jan|Kowalski|50810112354/);
+  });
 });

@@ -112,6 +112,13 @@ describe('hasNestedQuantifier', () => {
     ['([\\d]+x)+', true],
     ['(a|b*)+?', true],
     ['(.*)+', true],
+    ['(a|aa)+', true],
+    ['(\\w|\\d)*', true],
+    ['(a|b){2,}', true],
+    ['((a|aa))+', true],
+    ['(\\w+)\\1+', true],
+    ['(?<x>\\w+)\\k<x>*', true],
+    ['(\\w+)\\1', false],
   ])('%s -> %s', (source, expected) => {
     expect(hasNestedQuantifier(source)).toBe(expected);
   });

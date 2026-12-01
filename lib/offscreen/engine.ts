@@ -58,7 +58,8 @@ export function createEngineHandler(
     try {
       return await run(engine, request);
     } catch (error) {
-      console.error('ainonim engine error', error);
+      // Never log the raw error object: a Python traceback or JSON error may quote analysed text.
+      console.error('ainonim engine error:', error instanceof Error ? error.name : 'Error');
       return failure(request.id, 'engine', describeError('offscreen', error));
     }
   };

@@ -53,31 +53,45 @@ function wordSource(value: string): string {
   return `${BEFORE_WORD}${body}${AFTER_WORD}`;
 }
 
-// What the nesting scan looks at, left to right: an escape or a character class (skipped whole, as
-// neither opens a group nor repeats one; an unclosed class runs to the end), a group bracket, or an
-// unbounded quantifier (`*`, `+`, `{n,}`).
-const QUANTIFIER_SCAN = /\\[\s\S]?|\[(?:\\[\s\S]?|[^\]\\])*\]?|[()*+]|\{\d*,\}/g;
+// What the nesting scan looks at, left to right: a backreference (`\1`, `\k<name>`), any other
+// escape or a character class (skipped whole, as neither opens a group nor repeats one; an unclosed
+// class runs to the end), a group bracket, alternation `|`, or an unbounded quantifier (`*`, `+`,
+// `{n,}`).
+const QUANTIFIER_SCAN =
+  /\\(?:[1-9]\d*|k<[^>]+>)|\\[\s\S]?|\[(?:\\[\s\S]?|[^\]\\])*\]?|[()|*+]|\{\d*,\}/g;
+const ANY_REPEAT = /^[*+{]/;
+const UNBOUNDED_REPEAT = /^(?:[*+]|\{\d*,\})/;
+const BACKREFERENCE = /^\\(?:[1-9]|k<)/;
 
 /**
- * Whether `source` repeats a group that itself holds an unbounded repetition, as in `(a+)+` or
- * `(\w*x)*`: the shape that makes a backtracking engine take exponential time. A rough scan,
- * erring towards refusing: any `*`, `+` or `{` right after a group counts as repeating it.
+ * Whether `source` has a shape that can make a backtracking engine take exponential time:
+ * - a repeated group that holds an unbounded repetition, e.g. `(a+)+` or `(\w*x)*`,
+ * - an unboundedly repeated group that holds an alternation, e.g. `(a|aa)+`,
+ * - a repeated backreference, e.g. `(\w+)\1+`.
+ * A rough scan, erring towards refusing.
  */
 export function hasNestedQuantifier(source: string): boolean {
-  // One entry per open group: whether an unbounded quantifier occurred inside it.
-  const groups: boolean[] = [];
-  const markUnbounded = (): void => {
-    if (groups.length > 0) groups[groups.length - 1] = true;
+  const groups: { unbounded: boolean; alternation: boolean }[] = [];
+  const mark = (field: 'unbounded' | 'alternation'): void => {
+    const top = groups.at(-1);
+    if (top) top[field] = true;
   };
   for (const { 0: part, index } of source.matchAll(QUANTIFIER_SCAN)) {
-    if (part === '(') groups.push(false);
+    if (part === '(') groups.push({ unbounded: false, alternation: false });
     else if (part === ')') {
-      if (!(groups.pop() ?? false)) continue;
-      if (/^[*+{]/.test(source.slice(index + 1))) return true;
-      // The group's repetition counts for the group around it.
-      markUnbounded();
-    } else if (/^[*+{]/.test(part)) {
-      markUnbounded();
+      const group = groups.pop();
+      if (!group) continue;
+      const rest = source.slice(index + 1);
+      if (group.unbounded && ANY_REPEAT.test(rest)) return true;
+      if (group.alternation && UNBOUNDED_REPEAT.test(rest)) return true;
+      if (group.unbounded) mark('unbounded');
+      if (group.alternation) mark('alternation');
+    } else if (part === '|') {
+      mark('alternation');
+    } else if (BACKREFERENCE.test(part)) {
+      if (ANY_REPEAT.test(source.slice(index + part.length))) return true;
+    } else if (ANY_REPEAT.test(part)) {
+      mark('unbounded');
     }
   }
   return false;
