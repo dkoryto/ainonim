@@ -11,6 +11,11 @@ wersje: [SemVer](https://semver.org/lang/pl/).
   i pełna lista dziesięciu obsługiwanych czatów (doszły Kimi, DeepSeek, Mistral Le Chat, Microsoft
   Copilot i Qwen). Workflow `pages.yml` publikuje ją na GitHub Pages pod adresem
   <https://dkoryto.github.io/ainonim/privacy/>, podanym w `docs/store-listing.md`.
+- Silnik wykrywania polanon 0.4.4 → 0.4.5. Bez zmian w wykrywaniu: nowości wydania (arbiter
+  FastPDN, pamięć podręczna filtra ML) dotyczą modeli niedostępnych w Pyodide.
+- Narzędzia deweloperskie: eslint 10.16.0, vitest i @vitest/coverage-v8 5.1.2, @types/react
+  19.3.3, @types/node 26.6.11; cross-spawn 7.1.2 (poprawka GHSA-ghv9-86vm-4v8m, zależność eslint,
+  nie trafia do paczki).
 
 ## [0.5.2] - 2026-11-25
 
