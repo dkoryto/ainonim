@@ -3,8 +3,10 @@
 // values found, a green tick when nothing was found. Pressing it opens and closes the panel
 // (lib/content/ui/badge.ts), which places and shows it.
 
-/** Width and height of the icon, in CSS pixels. */
-export const ICON_SIZE = 20;
+/** Hitbox width and height of the icon button in CSS pixels (WCAG 2.2 AA target size). */
+export const ICON_SIZE = 24;
+/** Transparent padding inside the button so the SVG stays 20 px while the target is 24 px. */
+const ICON_PADDING = 2;
 
 export type IconState =
   | { kind: 'analysing' }
@@ -21,9 +23,9 @@ export const ICON_STYLE = `
   width: ${String(ICON_SIZE)}px;
   height: ${String(ICON_SIZE)}px;
   margin: 0;
-  padding: 0;
+  padding: ${String(ICON_PADDING)}px;
   border: 0;
-  border-radius: 5px;
+  border-radius: 6px;
   background: transparent;
   cursor: pointer;
   opacity: 0.88;
@@ -40,8 +42,8 @@ export const ICON_STYLE = `
 }
 .bubble {
   position: absolute;
-  top: -5px;
-  right: -5px;
+  top: -3px;
+  right: -3px;
   box-sizing: border-box;
   min-width: 13px;
   height: 13px;

@@ -186,9 +186,9 @@ describe('the icon', () => {
     badge.update(found(ITEMS));
     flushFrames();
 
-    // The field spans x 100..400 and y 250..370; the 20 px icon keeps 4 px from both edges.
-    expect(iconHost()?.style.getPropertyValue('left')).toBe('376px');
-    expect(iconHost()?.style.getPropertyValue('top')).toBe('346px');
+    // The field spans x 100..400 and y 250..370; the 24 px hitbox keeps 2 px (4 px visually).
+    expect(iconHost()?.style.getPropertyValue('left')).toBe('374px');
+    expect(iconHost()?.style.getPropertyValue('top')).toBe('344px');
   });
 
   it('is centred vertically in a field too low for the corner', () => {
@@ -197,7 +197,7 @@ describe('the icon', () => {
     badge.update(found(ITEMS));
     flushFrames();
 
-    expect(iconHost()?.style.getPropertyValue('top')).toBe('252px');
+    expect(iconHost()?.style.getPropertyValue('top')).toBe('250px');
   });
 
   it.each<[string, BadgeState, string, string]>([

@@ -586,4 +586,24 @@ describe('which events are sends', () => {
     enter();
     expect(sent).toEqual(['']);
   });
+
+  it('waits a few frames for a temporarily disabled send button to re-enable', async () => {
+    start();
+    typeText(ORIGINAL);
+    if (!button) throw new Error('expected send button');
+    const send = button;
+    const clicks = vi.fn();
+    send.addEventListener('click', clicks);
+
+    pressEnter();
+    // Simulate a chat framework briefly disabling the button while updating editor state.
+    send.disabled = true;
+    await vi.advanceTimersByTimeAsync(32);
+    expect(clicks).not.toHaveBeenCalled();
+
+    send.disabled = false;
+    await vi.advanceTimersByTimeAsync(32);
+    expect(clicks).toHaveBeenCalledTimes(1);
+    expect(sent).toEqual([MASKED]);
+  });
 });

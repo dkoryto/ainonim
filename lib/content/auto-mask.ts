@@ -104,6 +104,17 @@ function pressEnter(send: Send): void {
   );
 }
 
+/** How many frames resend() waits for a temporarily disabled send button to re-enable. */
+const MAX_RESEND_FRAMES = 5;
+
+function findSendButton(
+  send: Send,
+  doc: Document,
+  adapter: AutoMaskOptions['adapter'],
+): HTMLElement | null {
+  return send.button?.isConnected ? send.button : (adapter.sendButton?.(doc) ?? null);
+}
+
 /** Start catching sends. Returns a function that stops it. */
 export function interceptSends(options: AutoMaskOptions): () => void {
   const { doc, adapter, masking, isActive } = options;
@@ -122,9 +133,13 @@ export function interceptSends(options: AutoMaskOptions): () => void {
   let stopped = false;
 
   const resend = async (send: Send): Promise<void> => {
-    await nextFrame(view);
-    if (stopped) return;
-    const button = send.button?.isConnected ? send.button : (adapter.sendButton?.(doc) ?? null);
+    let button: HTMLElement | null = null;
+    for (let frame = 0; frame < MAX_RESEND_FRAMES; frame++) {
+      await nextFrame(view);
+      if (stopped) return;
+      button = findSendButton(send, doc, adapter);
+      if (!button || !isDisabled(button)) break;
+    }
     resending = true;
     try {
       if (button && !isDisabled(button)) button.click();

@@ -6,8 +6,8 @@ import { ICON_SIZE } from './icon';
 
 /** Gap between the panel and the field's edge, in CSS pixels. */
 const INSET = 4;
-/** Gap between the icon and the field's bottom and right edges, in CSS pixels. */
-const ICON_INSET = 4;
+/** Gap between the 24 px icon hitbox and the field's edges (2 px padding keeps 4 px visually). */
+const ICON_INSET = 2;
 
 function placeIcon(iconHost: HTMLElement, rect: DOMRect): void {
   // Inside the bottom-right corner; a field too low for that gets it centred vertically.
