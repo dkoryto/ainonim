@@ -5,7 +5,7 @@ Ograniczenia samej biblioteki wykrywającej opisuje
 [model zagrożeń polanon](https://github.com/boromat/polanon/blob/main/docs/THREAT_MODEL.md); tu
 jest to, co dokłada rozszerzenie i przeglądarka.
 
-Stan: opisany projekt (`v0.5.2`) jest zaimplementowany i pokryty testami e2e na stronach
+Stan: opisany projekt (`v0.5.3`) jest zaimplementowany i pokryty testami e2e na stronach
 testowych; adaptery czatów zostały sprawdzone na żywo tylko częściowo (zob. sekcję
 „Ograniczenia” w [README](../README.md)).
 
@@ -150,8 +150,7 @@ tylko na węzłach tekstowych); odznaka i maskowanie działają.
 
 ### Zmiany selektorów w obsługiwanych czatach
 
-Adaptery stron (`lib/sites/chatgpt.ts`, `lib/sites/claude.ts`) opierają się na selektorach z
-2026-11-20 z zapasowymi wariantami. Po zmianie znaczników na stronie:
+Adaptery stron (`lib/sites/`) opierają się na znanych selektorach z zapasowymi wariantami. Po zmianie znaczników na stronie:
 
 - przywracanie może przestać działać (odpowiedzi zostają ze znacznikami: niewygodne, bez wycieku),
 - edytor wiadomości może zostać uznany za zwykłe pole contenteditable albo pominięty,
