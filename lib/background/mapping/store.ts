@@ -114,6 +114,13 @@ function serialized<T>(operation: () => Promise<T>): Promise<T> {
   return result;
 }
 
+function isMostRecent(state: State, key: string, usedAt: number): boolean {
+  for (const [otherKey, other] of state) {
+    if (otherKey !== key && other.usedAt >= usedAt) return false;
+  }
+  return true;
+}
+
 /** The mapping of a conversation, `{}` when there is none. */
 export function getMapping(key: string): Promise<Mapping> {
   return serialized(async () => {
@@ -121,8 +128,10 @@ export function getMapping(key: string): Promise<Mapping> {
     const state = await load();
     const entry = state.get(key);
     if (!entry) return {};
-    entry.usedAt = nextUsedAt(state);
-    await save(state);
+    if (!isMostRecent(state, key, entry.usedAt)) {
+      entry.usedAt = nextUsedAt(state);
+      await save(state);
+    }
     return toRecord(entry.mapping);
   });
 }

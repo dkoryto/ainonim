@@ -37,6 +37,8 @@ export function createOffscreenKeeper(api: OffscreenApi): OffscreenKeeper {
       return pending;
     },
     async close() {
+      // Wait for an in-flight creation so close() cannot miss a document that finishes opening.
+      await pending?.catch(() => undefined);
       if (await api.hasDocument()) await api.closeDocument();
     },
   };

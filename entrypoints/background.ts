@@ -10,8 +10,13 @@ import {
   renameMapping,
 } from '~/lib/background/mapping/store';
 import { createOffscreenKeeper } from '~/lib/background/offscreen-document';
-import { detectionRules } from '~/lib/background/refine';
-import { getDetectionSettings, getLogEnabled } from '~/lib/settings';
+import { createDetectionRulesCache } from '~/lib/background/refine';
+import {
+  getDetectionSettings,
+  getLogEnabled,
+  onCustomWordsChange,
+  onDisabledCategoriesChange,
+} from '~/lib/settings';
 import type { LogDeps, ManageDeps, WorkerDeps } from '~/lib/background/worker';
 import { createMessageRouter, notifyMappingsChanged } from '~/lib/background/router';
 
@@ -35,13 +40,22 @@ export default defineBackground(() => {
     closeDocument: () => browser.offscreen.closeDocument(),
   });
 
+  const rulesCache = createDetectionRulesCache(getDetectionSettings, (invalidate) => {
+    const stopCategories = onDisabledCategoriesChange(invalidate);
+    const stopWords = onCustomWordsChange(invalidate);
+    return () => {
+      stopCategories();
+      stopWords();
+    };
+  });
+
   const deps: WorkerDeps = {
     ensureOffscreen: offscreen.ensure,
     closeOffscreen: offscreen.close,
     sendToOffscreen: (message) => browser.runtime.sendMessage(message),
     // storage.session keeps its default TRUSTED_CONTEXTS access: only this worker reads mappings.
     mappings: { get: getMapping, merge: mergeMapping, rename: renameMapping },
-    detectionRules: async () => detectionRules(await getDetectionSettings()),
+    detectionRules: rulesCache.get,
   };
 
   const manageDeps: ManageDeps = {

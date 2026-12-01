@@ -77,4 +77,23 @@ describe('createOffscreenKeeper', () => {
 
     expect(chrome.closeDocument).not.toHaveBeenCalled();
   });
+
+  it('waits for an in-flight creation before closing the document', async () => {
+    const chrome = fakeChrome();
+    const deferred = Promise.withResolvers<undefined>();
+    chrome.createDocument.mockImplementationOnce(async () => {
+      await deferred.promise;
+      chrome.open = true;
+    });
+    const keeper = createOffscreenKeeper(chrome);
+
+    const creating = keeper.ensure();
+    const closing = keeper.close();
+    expect(chrome.closeDocument).not.toHaveBeenCalled();
+
+    deferred.resolve(undefined);
+    await Promise.all([creating, closing]);
+    expect(chrome.closeDocument).toHaveBeenCalledTimes(1);
+    expect(chrome.open).toBe(false);
+  });
 });

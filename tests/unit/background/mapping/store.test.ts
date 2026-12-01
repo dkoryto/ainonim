@@ -80,6 +80,15 @@ describe('mergeMapping / getMapping', () => {
 
     expect(await fakeBrowser.storage.session.get(STORAGE_KEY)).toEqual({});
   });
+
+  it('skips writing storage when reading the already most recent conversation', async () => {
+    await mergeMapping(CHAT, { '<OSOBA_1>': 'Jan Kowalski' });
+    await mergeMapping(OTHER, { '<OSOBA_1>': 'Anna Nowak' });
+    const before = await fakeBrowser.storage.session.get(STORAGE_KEY);
+
+    expect(await getMapping(OTHER)).toEqual({ '<OSOBA_1>': 'Anna Nowak' });
+    expect(await fakeBrowser.storage.session.get(STORAGE_KEY)).toEqual(before);
+  });
 });
 
 describe('clearMapping / clearAll', () => {

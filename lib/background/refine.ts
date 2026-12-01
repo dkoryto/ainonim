@@ -121,3 +121,29 @@ export function detectionRules(settings: DetectionSettings): DetectionRules {
     patterns: compileCustomWords(settings.customWords),
   };
 }
+
+/**
+ * Caches compiled detection rules in the service worker and drops the cache when settings change.
+ * A failed load is not cached so the next request tries again.
+ */
+export function createDetectionRulesCache(
+  load: () => Promise<DetectionSettings>,
+  subscribe: (invalidate: () => void) => () => void,
+): { get: () => Promise<DetectionRules>; stop: () => void } {
+  let cached: Promise<DetectionRules> | undefined;
+  const stop = subscribe(() => {
+    cached = undefined;
+  });
+  return {
+    get() {
+      if (cached !== undefined) return cached;
+      const next = load().then(detectionRules);
+      cached = next;
+      void next.catch(() => {
+        if (cached === next) cached = undefined;
+      });
+      return next;
+    },
+    stop,
+  };
+}

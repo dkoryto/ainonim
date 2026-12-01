@@ -1,5 +1,10 @@
-import { describe, expect, it } from 'vitest';
-import { detectionRules, mergeCustomMatches, refineResult } from '~/lib/background/refine';
+import { describe, expect, it, vi } from 'vitest';
+import {
+  createDetectionRulesCache,
+  detectionRules,
+  mergeCustomMatches,
+  refineResult,
+} from '~/lib/background/refine';
 import type { AnalyzeResult, Span } from '~/lib/shared/messages';
 
 const span = (start: number, end: number, entity_type: string, token: string): Span => ({
@@ -149,5 +154,40 @@ describe('refineResult', () => {
       rules([]),
     );
     expect(refined.spans[0]?.entity_type).toBe('CUSTOM');
+  });
+});
+
+describe('createDetectionRulesCache', () => {
+  it('reuses compiled rules until invalidated and drops failed loads', async () => {
+    let invalidate = (): void => undefined;
+    const stop = vi.fn();
+    const load = vi
+      .fn()
+      .mockResolvedValueOnce({ disabledCategories: ['DATE'], customWords: [] })
+      .mockRejectedValueOnce(new Error('storage failed'))
+      .mockResolvedValueOnce({
+        disabledCategories: [],
+        customWords: [{ value: 'Feniks', regex: false }],
+      });
+
+    const cache = createDetectionRulesCache(load, (cb) => {
+      invalidate = cb;
+      return stop;
+    });
+
+    const first = await cache.get();
+    const second = await cache.get();
+    expect(first).toBe(second);
+    expect(load).toHaveBeenCalledTimes(1);
+
+    invalidate();
+    await expect(cache.get()).rejects.toThrow('storage failed');
+    const third = await cache.get();
+    expect(third.disabled.size).toBe(0);
+    expect(third.patterns).toHaveLength(1);
+    expect(load).toHaveBeenCalledTimes(3);
+
+    cache.stop();
+    expect(stop).toHaveBeenCalledTimes(1);
   });
 });
