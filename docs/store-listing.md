@@ -175,7 +175,7 @@ sklep.
       będą publiczne.
 - [ ] Kontaktowy e-mail wydawcy (zweryfikowany w panelu): dk@8c.pl, ten sam co w polityce.
 - [x] Nazwa wydawcy w polityce prywatności: Dariusz Koryto (bez adresu, status non-trader).
-- [ ] Włączenie GitHub Pages (Settings → Pages → Source: GitHub Actions) i wpisanie w panelu adresu
+- [x] Włączenie GitHub Pages (Settings → Pages → Source: GitHub Actions); w panelu wpisać adres
       polityki: <https://dkoryto.github.io/ainonim/privacy/>.
 - [x] Data wejścia w życie polityki: 30 listopada 2026 r.
 - [x] Licencja: MIT, plik `LICENSE` w repozytorium.

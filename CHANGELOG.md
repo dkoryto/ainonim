@@ -5,7 +5,25 @@ wersje: [SemVer](https://semver.org/lang/pl/).
 
 ## [Unreleased]
 
+## [0.5.3] - 2026-12-01
+
+### Poprawione
+
+- Maskowanie przy wysyłce: kliknięcie wyłączonego przycisku wysyłania (np. gdy pole jest puste
+  albo odpowiedź jeszcze się generuje) nie uruchamia już maskowania i ponownej wysyłki.
+- Maskowanie przy wysyłce Enterem w czatach bez przycisku wysyłania: ponowna wysyłka zachowuje
+  wciśnięty Ctrl lub Cmd, więc strona dostaje ten sam skrót co od użytkownika.
+
+### Bezpieczeństwo
+
+- Legenda z oryginałami pod odpowiedzią jest w zamkniętym shadow root: skrypty strony nie odczytają
+  jej przez `shadowRoot`.
+
 ### Zmienione
+
+- Przywracanie oryginałów szuka wiadomości na stronie od nowa tylko wtedy, gdy dochodzą nowe
+  elementy. Przy samych zmianach tekstu, np. gdy odpowiedź się generuje, korzysta ze znanych już
+  wiadomości.
 
 - Polityka prywatności gotowa do publikacji: wydawca, e-mail kontaktowy, data 30 listopada 2026 r.
   i pełna lista dziesięciu obsługiwanych czatów (doszły Kimi, DeepSeek, Mistral Le Chat, Microsoft
@@ -281,7 +299,8 @@ Pierwsza wersja (MVP).
 - Mapowania znacznik → oryginał tylko w pamięci sesji service workera, z kontrolą dostępu per strona.
 - Testy jednostkowe i e2e, w tym test, że dane nie opuszczają przeglądarki; CI na GitHub Actions.
 
-[Unreleased]: https://github.com/dkoryto/ainonim/compare/v0.5.2...HEAD
+[Unreleased]: https://github.com/dkoryto/ainonim/compare/v0.5.3...HEAD
+[0.5.3]: https://github.com/dkoryto/ainonim/compare/v0.5.2...v0.5.3
 [0.5.2]: https://github.com/dkoryto/ainonim/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/dkoryto/ainonim/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/dkoryto/ainonim/compare/v0.4.4...v0.5.0
