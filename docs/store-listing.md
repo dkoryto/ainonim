@@ -162,7 +162,10 @@ panel, maskowanie jednym kliknięciem, odpowiedź modelu ze znacznikami i przywr
 odmianą), a potem włączenie maskowania przy wysyłce i wysłanie wiadomości Enterem. Kursor, podpisy i
 plansze są rysowane na stronie; klatki są nagrywane bezstratnie przy zoomie karty 200%, więc obraz
 ma pełną ostrość 1080p. Sklep przyjmuje wideo jako link do YouTube: plik trzeba tam wgrać (może
-być „niepubliczny”) i wkleić adres w panelu.
+być „niepubliczny”) i wkleić adres w panelu. Wersja angielska (ten sam przebieg, angielski
+interfejs i podpisy, angielskie wiadomości wokół tych samych polskich danych):
+`assets/store/en/demo.mp4`, z `npm run video -- --lang=en`. W angielskiej odpowiedzi modelu nie ma
+odmiany imienia, więc scena przywracania pokazuje podpowiedź zamiast przykładu z wołaczem.
 
 Mały kafelek promocyjny (440×280): `assets/store/promo-440x280.png`, generowany razem z ikonami
 przez `node scripts/render-icons.js` z `assets/icon.svg`. Jego tekst („Maskuje polskie dane
@@ -172,7 +175,9 @@ Transparent promocyjny (1400×560, opcjonalny): `assets/store/marquee-1400x560.p
 skrypt. Po lewej logo, ten sam tekst i przykład znacznika, po prawej kadr ze zrzutu
 `hires/screenshot-1-panel.png` (panel nad polem wiadomości). Po odświeżeniu zrzutów uruchom
 `node scripts/render-icons.js` ponownie. Oba obrazy promocyjne to PNG bez kanału alfa, jak wymaga
-sklep.
+sklep. Ten sam skrypt robi wersje angielskie w `assets/store/en/` („Masks Polish personal data
+before it reaches an AI chat. Locally, nothing sent.”), transparent z angielskim zrzutem panelu
+(`npm run screenshots -- --lang=en`).
 
 ### Do zrobienia przez właściciela (poza repozytorium)
 
