@@ -1,6 +1,6 @@
 # Polityka prywatności AInonim / AInonim Privacy Policy
 
-- Obowiązuje od / Effective date: 30 listopada 2026 r. / 30 November 2026
+- Obowiązuje od / Effective date: 2 grudnia 2026 r. / 2 December 2026
 - Wydawca rozszerzenia / Publisher: Dariusz Koryto
 - Kontakt / Contact: [dk@8c.pl](mailto:dk@8c.pl)
 - Aktualna wersja / Current version: <https://dkoryto.github.io/ainonim/privacy/>

@@ -5,6 +5,8 @@ wersje: [SemVer](https://semver.org/lang/pl/).
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-02
+
 ### Zmienione
 
 - Dostęp do stron innych niż czaty AI jest opcjonalny. Po instalacji AInonim działa tylko w
@@ -13,6 +15,7 @@ wersje: [SemVer](https://semver.org/lang/pl/).
   dodanie strony do listy w trybie „Tylko wybrane strony” – o dostęp tylko do niej.
 - Nowe uprawnienie `scripting`: rejestruje skrypt treści na stronach, do których dano dostęp.
   Okienko po zgodzie uruchamia go od razu na bieżącej karcie, bez przeładowania.
+- Polityka prywatności opisuje opcjonalny dostęp do stron (obowiązuje od 2 grudnia 2026 r.).
 
 ### Uwaga przy aktualizacji
 
@@ -344,7 +347,8 @@ Pierwsza wersja (MVP).
 - Mapowania znacznik → oryginał tylko w pamięci sesji service workera, z kontrolą dostępu per strona.
 - Testy jednostkowe i e2e, w tym test, że dane nie opuszczają przeglądarki; CI na GitHub Actions.
 
-[Unreleased]: https://github.com/dkoryto/ainonim/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/dkoryto/ainonim/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/dkoryto/ainonim/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/dkoryto/ainonim/compare/v0.5.3...v0.6.0
 [0.5.3]: https://github.com/dkoryto/ainonim/compare/v0.5.2...v0.5.3
 [0.5.2]: https://github.com/dkoryto/ainonim/compare/v0.5.1...v0.5.2
