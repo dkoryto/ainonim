@@ -42,7 +42,7 @@ Pełne wideo demonstracyjne (1080p, 56 s, bez dźwięku):
     odpowiedzi oraz pary znacznik → oryginał zapamiętane dla każdej rozmowy, z możliwością
     usunięcia.</td>
     <td><b>Tryby maskowania.</b> Ręcznie z panelu, automatycznie przy wysyłce w obsługiwanych
-    czatach albo automatycznie po przerwie w pisaniu, na każdej stronie.</td>
+    czatach albo automatycznie po przerwie w pisaniu, na stronach, na których działa.</td>
   </tr>
   <tr>
     <td><img src="assets/store/screenshot-5-categories.png" alt="Ustawienia, zakładka Kategorie: rodzaje danych z przełącznikami znacznik i ogólnie"></td>
@@ -67,10 +67,13 @@ Pełne wideo demonstracyjne (1080p, 56 s, bez dźwięku):
 
 ## Funkcje
 
-- **Wykrywanie polskich danych** w każdym polu tekstowym na każdej stronie: imiona i nazwiska
+- **Wykrywanie polskich danych** w każdym polu tekstowym: imiona i nazwiska
   (także w odmianie), PESEL, NIP, REGON, KRS, dowód osobisty, paszport, IBAN, karty płatnicze,
   adresy, kody pocztowe, telefony, e-maile, daty urodzenia, tablice rejestracyjne, VIN, adresy IP
   i inne. Pola haseł, kart płatniczych i kodów jednorazowych są pomijane.
+- **Gdzie działa**: domyślnie w obsługiwanych czatach AI, bez dodatkowych uprawnień. Na pozostałych
+  stronach po zgodzie użytkownika: „Na wszystkich stronach” (Chrome pyta o dostęp do wszystkich
+  stron) albo „Tylko wybrane strony” (pyta o każdą dodaną stronę osobno).
 - **Ikona w rogu pola** pokazuje stan analizy: pulsuje w trakcie, czerwona liczba to znalezione
   dane, zielony znaczek oznacza brak danych, szary „!” błąd. Znalezione fragmenty są podkreślone.
 - **Panel** (kliknięcie ikony): lista wartości z polem wyboru i przełącznikiem
@@ -81,7 +84,8 @@ Pełne wideo demonstracyjne (1080p, 56 s, bez dźwięku):
 - **Trzy tryby maskowania**:
   - _Ręcznie_ (domyślnie) – tylko z panelu,
   - _Przy wysyłce_ – w czatach AI Enter albo przycisk wysyłania najpierw maskuje, potem wysyła,
-  - _Przy pisaniu_ – pole maskuje się samo po ok. 1,5 s przerwy, na każdej stronie.
+  - _Przy pisaniu_ – pole maskuje się samo po ok. 1,5 s przerwy, na każdej stronie, na której
+    AInonim działa.
 - **Czaty AI**: ChatGPT, Claude.ai, Gemini, Grok, Perplexity, Kimi, DeepSeek, Mistral Le Chat,
   Microsoft Copilot i Qwen. Znaczniki są wspólne w obrębie rozmowy, a w odpowiedziach modelu i we
   własnych wysłanych wiadomościach AInonim pokazuje oryginały, także w odmianie
@@ -124,7 +128,7 @@ tryb maskowania, sposób pokazywania odpowiedzi (Oryginały / Znaczniki), zapami
 | Zakładka     | Co ustawia                                                                  |
 | ------------ | --------------------------------------------------------------------------- |
 | Ogólne       | tryb maskowania, wygląd odpowiedzi w czacie, zapisywanie dziennika, język   |
-| Strony       | gdzie działa AInonim (wszędzie / czaty AI / lista), lista wyłączonych stron |
+| Strony       | gdzie działa AInonim (czaty AI / wszędzie / lista), lista wyłączonych stron |
 | Kategorie    | które rodzaje danych wykrywać i czym je domyślnie zastępować                |
 | Własne słowa | lista słów i wzorców do maskowania, eksport i import                        |
 | Dziennik     | podsumowanie i ostatnie maskowania, eksport CSV, raport PDF, czyszczenie    |
@@ -133,10 +137,17 @@ tryb maskowania, sposób pokazywania odpowiedzi (Oryginały / Znaczniki), zapami
 Ustawienia są w `storage.sync`, więc przy włączonej synchronizacji Chrome przenoszą się na inne
 urządzenia tego samego konta.
 
+Zakres „Na wszystkich stronach” i strony z listy wymagają zgody w Chrome (opcjonalne uprawnienia
+do hostów). Gdy jej brakuje, okienko i zakładka „Strony” pokazują przycisk „Zezwól”. Zgodę można
+też cofnąć w `chrome://extensions` → Szczegóły → „Dostęp do witryn”; AInonim wraca wtedy do
+działania tylko w czatach AI.
+
 ## Prywatność
 
 - Tekst pól jest analizowany wyłącznie w przeglądarce. Rozszerzenie nie ma serwera, statystyk ani
   telemetrii.
+- Uprawnienia: skrypt treści jest w manifeście tylko dla obsługiwanych czatów AI. Dostęp do innych
+  stron (`<all_urls>`) jest opcjonalny i Chrome pyta o niego dopiero, gdy użytkownik go wybierze.
 - Pary znacznik → oryginał są tylko w pamięci sesji (`storage.session`, najwyżej 50 rozmów) i
   znikają po zamknięciu przeglądarki. Strona czatu dostaje mapowanie wyłącznie swojej witryny.
 - Własne słowa są w `storage.sync` i mogą zawierać dane osobowe; przy włączonej synchronizacji
@@ -162,8 +173,15 @@ bezczynności i interpreter trzeba by ładować od nowa.
 Kod w `lib/` jest podzielony według kontekstu, w którym działa; podział i reguły importów opisuje
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-**Content script** (`entrypoints/content/`, `lib/content/`) działa na każdej stronie, we wszystkich
-ramkach:
+**Content script** (`lib/content/`) działa we wszystkich ramkach, w dwóch wejściach z tym samym
+kodem:
+
+- `entrypoints/content/` jest w manifeście tylko dla czatów AI (wzorce z pól `hosts` adapterów,
+  `lib/sites/match-patterns.ts`), więc działa tam od instalacji.
+- `entrypoints/content-any.content.ts` nie jest w manifeście: service worker rejestruje go
+  (`chrome.scripting`) dla stron, do których użytkownik dał dostęp, i aktualizuje rejestrację przy
+  każdej zmianie uprawnień (`lib/background/site-script.ts`). Okienko po zgodzie uruchamia go od
+  razu w bieżącej karcie. Jakich uprawnień wymaga zakres, liczy `lib/sites/host-access.ts`.
 
 - `lib/sites/access.ts` decyduje, czy ma działać na stronie (`siteScope`, `allowedSites`,
   `siteLevels`), i reaguje na każdą zmianę; po wyłączeniu usuwa wszystko, co dodał.

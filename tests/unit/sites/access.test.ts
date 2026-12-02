@@ -73,7 +73,12 @@ describe('resolveSiteAccess', () => {
 
 describe('getSiteAccess / getEffectiveLevel', () => {
   it('reads the three settings from storage', async () => {
-    expect(await getEffectiveLevel('https://example.com/')).toBe('warn');
+    // The default scope is "only AI chats".
+    expect(await getSiteAccess('https://example.com/')).toEqual({
+      level: 'off',
+      reason: 'not-chat',
+    });
+    expect(await getEffectiveLevel('https://chatgpt.com/')).toBe('warn');
     await setSiteScope('list');
     expect(await getSiteAccess('https://example.com/')).toEqual({
       level: 'off',
@@ -87,7 +92,10 @@ describe('getSiteAccess / getEffectiveLevel', () => {
 
   it('ignores an unknown stored scope', async () => {
     await fakeBrowser.storage.sync.set({ siteScope: 'nowhere' });
-    expect(await getEffectiveLevel('https://example.com/')).toBe('warn');
+    expect(await getSiteAccess('https://example.com/')).toEqual({
+      level: 'off',
+      reason: 'not-chat',
+    });
   });
 });
 
@@ -106,7 +114,12 @@ describe('watchSiteAccess', () => {
     await setSiteLevel('other.pl', 'off');
     await flush();
 
-    expect(seen.map((access) => access.reason)).toEqual(['all', 'not-listed', 'listed', 'blocked']);
+    expect(seen.map((access) => access.reason)).toEqual([
+      'not-chat',
+      'not-listed',
+      'listed',
+      'blocked',
+    ]);
 
     stop();
     await setSiteLevel('example.com', 'warn');
@@ -142,10 +155,10 @@ describe('watchSiteAccess', () => {
     await flush();
 
     void setSiteScope('list');
-    void setSiteScope('chats');
+    void setSiteScope('all');
     await flush();
     await flush();
 
-    expect(seen.map((access) => access.reason)).toEqual(['all', 'not-chat']);
+    expect(seen.map((access) => access.reason)).toEqual(['not-chat', 'all']);
   });
 });

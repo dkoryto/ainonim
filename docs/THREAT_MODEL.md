@@ -42,6 +42,13 @@ na oryginały, tylko w widoku strony.
 Skrypty strony nie mają dostępu do pamięci izolowanego świata ani do API rozszerzenia. Mają za to
 pełny dostęp do DOM-u, który content script czyta i zmienia.
 
+Zasięg content scriptu: od instalacji tylko obsługiwane czaty AI (skrypt w manifeście). Na innych
+stronach działa dopiero po zgodzie użytkownika na opcjonalne uprawnienie (`<all_urls>` albo
+pojedyncze strony z listy); service worker rejestruje go wtedy przez `chrome.scripting` dokładnie
+dla przyznanych źródeł (`lib/background/site-script.ts`). Cofnięcie zgody w Chrome usuwa
+rejestrację, więc powierzchnia kontaktu z niezaufanymi stronami jest taka, na jaką użytkownik się
+zgodził.
+
 ## Przed czym chroni
 
 - **Dane osobowe w wysyłanym tekście, które użytkownik zamaskował.** Po kliknięciu „Zamaskuj”

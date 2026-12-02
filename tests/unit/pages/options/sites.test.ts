@@ -14,6 +14,7 @@ import {
 import { adapters } from '~/lib/sites';
 import { setLocale } from '~/lib/i18n';
 import { chatName, mountSites } from '~/lib/pages/options/sites';
+import { type PermissionsStub, stubPermissions } from '../permissions-stub';
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
@@ -24,7 +25,11 @@ beforeEach(() => {
   vi.restoreAllMocks();
   document.body.innerHTML = '<section id="panel"></section>';
   panel = document.getElementById('panel') as HTMLElement;
+  vi.spyOn(console, 'error').mockImplementation(() => undefined);
+  perms = stubPermissions();
 });
+
+let perms: PermissionsStub;
 
 function scopeRadio(value: string): HTMLInputElement {
   const found = panel.querySelector<HTMLInputElement>(`input[name="site-scope"][value="${value}"]`);
@@ -61,10 +66,10 @@ describe('chatName', () => {
 });
 
 describe('mountSites', () => {
-  it('shows the default scope, every chat adapter and hides the allow-list', async () => {
+  it('shows the default scope (AI chats only), every chat adapter and hides the allow-list', async () => {
     await mountSites(panel);
 
-    expect(scopeRadio('all').checked).toBe(true);
+    expect(scopeRadio('chats').checked).toBe(true);
     expect(section('allowed').hidden).toBe(true);
     const chats = [...panel.querySelectorAll('.chat-names li')].map((li) => li.textContent);
     expect(chats).toEqual(adapters.map(chatName));
@@ -214,7 +219,7 @@ describe('mountSites when the setting cannot be saved', () => {
     scopeRadio('list').click();
     await flush();
 
-    expect(scopeRadio('all').checked).toBe(true);
+    expect(scopeRadio('chats').checked).toBe(true);
     expect(section('allowed').hidden).toBe(true);
   });
 
@@ -223,7 +228,7 @@ describe('mountSites when the setting cannot be saved', () => {
 
     await mountSites(panel);
 
-    expect(scopeRadio('all').checked).toBe(true);
+    expect(scopeRadio('chats').checked).toBe(true);
     expect(names(section('allowed'))).toEqual([]);
     expect(names(section('blocked'))).toEqual([]);
   });
@@ -249,5 +254,105 @@ describe('sites tab in English', () => {
     expect(allowed.querySelector('.site-remove')?.getAttribute('aria-label')).toBe(
       'Remove example.com',
     );
+  });
+});
+
+describe('access to the sites a scope covers', () => {
+  const notice = (): HTMLElement => {
+    const found = panel.querySelector<HTMLElement>('.access-notice');
+    if (!found) throw new Error('no access notice');
+    return found;
+  };
+  const grantButton = (): HTMLButtonElement => {
+    const found = notice().querySelector<HTMLButtonElement>('button');
+    if (!found) throw new Error('no grant button');
+    return found;
+  };
+
+  it('needs nothing for AI chats only', async () => {
+    await mountSites(panel);
+    await flush();
+    expect(notice().hidden).toBe(true);
+  });
+
+  it('asks for every site when "all" is chosen, after saving it', async () => {
+    await mountSites(panel);
+    scopeRadio('all').click();
+    await flush();
+    expect(await getSiteScope()).toBe('all');
+    expect(perms.request).toHaveBeenCalledWith({ origins: ['<all_urls>'] });
+    expect(notice().hidden).toBe(true);
+  });
+
+  it('keeps a notice with "Zezwól" while the permission is refused, and asks again from it', async () => {
+    perms.answer = false;
+    await mountSites(panel);
+    scopeRadio('all').click();
+    await flush();
+    expect(notice().hidden).toBe(false);
+    expect(notice().textContent).toContain(
+      'AInonim nie ma jeszcze uprawnień do działania na wszystkich stronach.',
+    );
+
+    perms.answer = true;
+    grantButton().click();
+    await flush();
+    expect(perms.request).toHaveBeenLastCalledWith({ origins: ['<all_urls>'] });
+    expect(notice().hidden).toBe(true);
+  });
+
+  it('shows the notice for a user who kept "all" from an older version', async () => {
+    await setSiteScope('all');
+    await mountSites(panel);
+    await flush();
+    expect(notice().hidden).toBe(false);
+    perms.grant('<all_urls>');
+    await flush();
+    expect(notice().hidden).toBe(true);
+  });
+
+  it('asks for each site added to the list and gives its access back on removal', async () => {
+    await setSiteScope('list');
+    await mountSites(panel);
+    await submit(section('allowed'), 'example.com');
+    await flush();
+    expect(perms.request).toHaveBeenCalledWith({ origins: ['*://example.com/*'] });
+    expect(await getAllowedSites()).toEqual(['example.com']);
+    expect(notice().hidden).toBe(true);
+
+    section('allowed').querySelector<HTMLButtonElement>('.site-remove')?.click();
+    await flush();
+    expect(perms.remove).toHaveBeenCalledWith({ origins: ['*://example.com/*'] });
+  });
+
+  it('counts the listed sites without access', async () => {
+    perms.answer = false;
+    await setSiteScope('list');
+    await setAllowedSites(['example.com', '*.example.org']);
+    await mountSites(panel);
+    await flush();
+    expect(notice().textContent).toContain('Brak dostępu do 2 stron z listy.');
+    grantButton().click();
+    await flush();
+    expect(perms.request).toHaveBeenLastCalledWith({
+      origins: ['*://example.com/*', '*://*.example.org/*'],
+    });
+  });
+
+  it('says it in English', async () => {
+    setLocale('en');
+    await setSiteScope('all');
+    await mountSites(panel);
+    await flush();
+    expect(notice().textContent).toContain('AInonim is not yet allowed to work on all sites.');
+    expect(grantButton().textContent).toBe('Allow');
+  });
+
+  it('hides the notice when the access check fails', async () => {
+    await setSiteScope('all');
+    vi.spyOn(fakeBrowser.permissions, 'contains').mockRejectedValue(new Error('no API'));
+    await mountSites(panel);
+    await flush();
+    expect(notice().hidden).toBe(true);
   });
 });

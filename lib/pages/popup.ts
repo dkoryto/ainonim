@@ -7,7 +7,9 @@ import {
   addAllowedSite,
   getChatDisplay,
   getMaskingMode,
+  getAllowedSites,
   getSiteLevel,
+  getSiteScope,
   isChatDisplay,
   isMaskingMode,
   isSiteLevel,
@@ -19,6 +21,13 @@ import {
   setSiteLevel,
 } from '~/lib/settings';
 import { type SiteAccess, watchSiteAccess } from '~/lib/sites/access';
+import {
+  injectSiteScript,
+  missingOrigins,
+  originsForPage,
+  requestOrigins,
+} from '~/lib/sites/host-access';
+import { originOfSitePattern } from '~/lib/sites/match-patterns';
 import { conversationKeyOfUrl, createStoredMappingsView } from './stored-mappings';
 import { accessText, describeTabUrl, unsupportedNote } from './tab-target';
 
@@ -74,26 +83,92 @@ async function initMaskingMode(fieldset: HTMLFieldSetElement): Promise<void> {
   });
 }
 
-/** The effective state for this site, and "Dodaj do listy" when only the allow-list keeps it off. */
-function initAccess(doc: Document, url: string, hostname: string): void {
+/** Run the content script in the tab right away, once Chrome has granted access to its site. */
+function injectAfterGrant(tabId: number | undefined, granted: boolean): void {
+  if (!granted || tabId === undefined) return;
+  injectSiteScript(tabId).catch((error: unknown) => {
+    console.error('AInonim: starting on this tab failed', error);
+  });
+}
+
+/**
+ * The effective state for this site; "Dodaj do listy" when only the allow-list keeps it off; and
+ * "Zezwól" when the scope covers the site but Chrome has not granted AInonim access to it yet.
+ */
+function initAccess(doc: Document, url: string, hostname: string, tabId: number | undefined): void {
   const box = element(doc, 'access', HTMLDivElement);
   const text = element(doc, 'access-text', HTMLParagraphElement);
   const allow = element(doc, 'allow-site', HTMLButtonElement);
+  const missingLine = element(doc, 'access-missing', HTMLParagraphElement);
+  const grant = element(doc, 'grant-access', HTMLButtonElement);
+  let current: SiteAccess | undefined;
+  /** The origins to ask for, known before a click so the request runs within it. */
+  let missing: string[] = [];
+  let generation = 0;
+
+  const refreshPermission = async (): Promise<void> => {
+    const mine = ++generation;
+    let next: string[] = [];
+    if (current !== undefined && current.level !== 'off') {
+      try {
+        const origins = originsForPage(url, await getSiteScope(), await getAllowedSites());
+        next = await missingOrigins(origins);
+      } catch (error) {
+        console.error('AInonim: checking the site access failed', error);
+      }
+    }
+    if (mine !== generation) return;
+    missing = next;
+    missingLine.hidden = missing.length === 0;
+    grant.hidden = missing.length === 0;
+    grant.disabled = false;
+  };
+
   const show = (access: SiteAccess): void => {
+    current = access;
     text.textContent = accessText(access);
     box.dataset.level = access.level;
     allow.hidden = access.reason !== 'not-listed';
     allow.disabled = false;
     box.hidden = false;
+    void refreshPermission();
   };
   allow.addEventListener('click', () => {
     allow.disabled = true;
-    addAllowedSite(hostname).catch((error: unknown) => {
+    // Saved first: Chrome may close the popup for its prompt, and the service worker registers
+    // the content script once access is granted. The request starts within the click.
+    const saved = addAllowedSite(hostname);
+    const asked = requestOrigins([originOfSitePattern(hostname)]).catch(() => false);
+    saved.catch((error: unknown) => {
       console.error('AInonim: adding the site to the list failed', error);
       text.textContent = t().popup.allowSiteFailed;
       allow.disabled = false;
     });
+    void Promise.all([saved, asked]).then(
+      ([, granted]) => {
+        injectAfterGrant(tabId, granted);
+      },
+      () => undefined,
+    );
   });
+  grant.addEventListener('click', () => {
+    grant.disabled = true;
+    requestOrigins(missing).then(
+      (granted) => {
+        injectAfterGrant(tabId, granted);
+        void refreshPermission();
+      },
+      (error: unknown) => {
+        console.error('AInonim: asking for access failed', error);
+        grant.disabled = false;
+      },
+    );
+  });
+  const refresh = (): void => {
+    void refreshPermission();
+  };
+  browser.permissions.onAdded.addListener(refresh);
+  browser.permissions.onRemoved.addListener(refresh);
   watchSiteAccess(url, show);
 }
 
@@ -131,7 +206,7 @@ export async function initPopup(doc: Document, manage: ManageClient = manageClie
 
   const { hostname } = target;
   hostLine.textContent = hostname;
-  initAccess(doc, tab?.url ?? '', hostname);
+  initAccess(doc, tab?.url ?? '', hostname, tab?.id);
   showLevel(fieldset, await getSiteLevel(hostname));
   fieldset.hidden = false;
 

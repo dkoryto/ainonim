@@ -145,6 +145,7 @@ describe('runContentScript', () => {
   });
 
   it('starts on a page within the scope', async () => {
+    await setSiteScope('all');
     run();
     await flush();
     expect(mocks.startMasking).toHaveBeenCalledTimes(1);
@@ -171,6 +172,7 @@ describe('runContentScript', () => {
   });
 
   it('stops when the scope narrows to chat sites, and when invalidated', async () => {
+    await setSiteScope('all');
     const invalidate = run();
     await flush();
     expect(mocks.startMasking).toHaveBeenCalledTimes(1);
@@ -192,6 +194,7 @@ describe('runContentScript', () => {
   });
 
   it('restores answers on a chat site, and only there', async () => {
+    await setSiteScope('all');
     run(CHAT_URL);
     await flush();
     expect(mocks.observeMessages).toHaveBeenCalledTimes(1);

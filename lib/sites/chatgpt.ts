@@ -73,6 +73,7 @@ function sendButton(doc: Document): HTMLElement | null {
 
 export const chatgpt: SiteAdapter = {
   id: 'chatgpt',
+  hosts: [...HOSTS],
   matches: (url) => HOSTS.has(url.hostname),
   conversationId: (url) => pathId(url, CONVERSATION_PATH),
   composer,

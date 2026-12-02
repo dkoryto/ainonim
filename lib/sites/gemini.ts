@@ -52,6 +52,7 @@ function composer(doc: Document): HTMLElement | null {
 
 export const gemini: SiteAdapter = {
   id: 'gemini',
+  hosts: ['gemini.google.com'],
   matches: (url) => url.hostname === 'gemini.google.com',
   conversationId: (url) => pathId(url, CONVERSATION_PATH),
   composer,
