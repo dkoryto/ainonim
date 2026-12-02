@@ -46,12 +46,20 @@ export default defineConfig({
     // Polish for a Polish Chrome (and the store's Polish listing).
     description: '__MSG_extDescription__',
     default_locale: 'en',
-    permissions: ['offscreen', 'storage', 'activeTab'],
+    // `scripting` registers the content script for the sites beyond the AI chats once the user
+    // grants them (optional_host_permissions); the chats are the content script's own matches.
+    permissions: ['offscreen', 'storage', 'activeTab', 'scripting'],
+    optional_host_permissions: ['<all_urls>'],
     content_security_policy: {
       extension_pages: "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';",
     },
   },
   hooks: {
+    // The e2e build is granted every site, as a user who chose "Na wszystkich stronach" is: the
+    // tests run on local pages, through the same registered content script.
+    'build:manifestGenerated': (wxt, manifest) => {
+      if (wxt.config.mode === E2E_MODE) manifest.host_permissions = ['<all_urls>'];
+    },
     // The test bridge lets any localhost page talk to the service worker; it must never ship.
     'entrypoints:resolved': (wxt, entrypoints) => {
       if (wxt.config.mode === E2E_MODE) return;

@@ -282,7 +282,8 @@ fieldset label:has(input:focus-visible) {
   font-size: 12px;
 }
 
-.access[data-level='off'] .access-text {
+.access[data-level='off'] .access-text,
+.access .access-missing {
   color: var(--danger);
 }
 

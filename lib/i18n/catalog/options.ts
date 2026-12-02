@@ -56,13 +56,19 @@ export default area(
       scopeLegend: 'Gdzie działa AInonim',
       scopeAll: 'Na wszystkich stronach',
       scopeAllHint:
-        'AInonim sprawdza pola tekstowe na każdej stronie, a w czatach AI także przywraca dane w odpowiedziach.',
+        'AInonim sprawdza pola tekstowe na każdej stronie, a w czatach AI także przywraca dane ' +
+        'w odpowiedziach. Chrome poprosi o zgodę na dostęp do wszystkich stron.',
       scopeChats: 'Tylko w czatach AI',
       scopeChatsHint:
         'Tylko na stronach czatów z listy poniżej. Na pozostałych stronach AInonim nic nie robi.',
       scopeList: 'Tylko na wybranych stronach',
       scopeListHint:
-        'Tylko na stronach dopisanych do listy poniżej – również czat AI trzeba na nią dodać.',
+        'Tylko na stronach dopisanych do listy poniżej – również czat AI trzeba na nią dodać. ' +
+        'Chrome poprosi o zgodę na dostęp do każdej dodanej strony.',
+      accessAllMissing: 'AInonim nie ma jeszcze uprawnień do działania na wszystkich stronach.',
+      accessListMissing: (count: number) =>
+        `Brak dostępu do ${String(count)} ${plPlural(count, 'strony', 'stron', 'stron')} z listy.`,
+      grantAccess: 'Zezwól',
       add: 'Dodaj',
       remove: 'Usuń',
       removeSite: (site: string) => `Usuń ${site}`,
@@ -156,11 +162,18 @@ export default area(
       scopeLegend: 'Where AInonim works',
       scopeAll: 'On all sites',
       scopeAllHint:
-        'AInonim checks text fields on every site, and in AI chats also restores the data in replies.',
+        'AInonim checks text fields on every site, and in AI chats also restores the data in ' +
+        'replies. Chrome will ask you to allow access to all sites.',
       scopeChats: 'Only in AI chats',
       scopeChatsHint: 'Only on the chat sites listed below. On other sites AInonim does nothing.',
       scopeList: 'Only on chosen sites',
-      scopeListHint: 'Only on the sites added to the list below – AI chats must be added too.',
+      scopeListHint:
+        'Only on the sites added to the list below – AI chats must be added too. Chrome will ' +
+        'ask you to allow access to each site you add.',
+      accessAllMissing: 'AInonim is not yet allowed to work on all sites.',
+      accessListMissing: (count: number) =>
+        `No access to ${String(count)} ${enPlural(count, 'site', 'sites')} on the list.`,
+      grantAccess: 'Allow',
       add: 'Add',
       remove: 'Remove',
       removeSite: (site: string) => `Remove ${site}`,

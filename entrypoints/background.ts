@@ -11,6 +11,8 @@ import {
 } from '~/lib/background/mapping/store';
 import { createOffscreenKeeper } from '~/lib/background/offscreen-document';
 import { createDetectionRulesCache } from '~/lib/background/refine';
+import { migrateSiteScope } from '~/lib/background/scope-migration';
+import { createSiteScriptSync } from '~/lib/background/site-script';
 import {
   getDetectionSettings,
   getLogEnabled,
@@ -76,4 +78,19 @@ export default defineBackground(() => {
   browser.runtime.onMessage.addListener(
     createMessageRouter({ worker: deps, manage: manageDeps, log: logDeps }),
   );
+
+  // The content script beyond the AI chats follows the granted permissions.
+  const syncSiteScript = createSiteScriptSync(browser);
+  const resync = (): void => {
+    syncSiteScript().catch((error: unknown) => {
+      console.error('AInonim: registering the content script failed', error);
+    });
+  };
+  browser.permissions.onAdded.addListener(resync);
+  browser.permissions.onRemoved.addListener(resync);
+  browser.runtime.onInstalled.addListener((details) => {
+    void migrateSiteScope(details, browser.storage.sync).catch(() => undefined);
+    resync();
+  });
+  resync();
 });

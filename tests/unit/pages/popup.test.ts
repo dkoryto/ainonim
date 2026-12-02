@@ -6,6 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { initPopup } from '~/lib/pages/popup';
 import type { ManageClient } from '~/lib/pages/manage-client';
+import { type PermissionsStub, stubPermissions } from './permissions-stub';
+import { setLocale, t } from '~/lib/i18n';
 import {
   getChatDisplay,
   getMaskingMode,
@@ -62,14 +64,152 @@ function failWrites() {
   return vi.spyOn(fakeBrowser.storage.sync, 'set').mockRejectedValue(new Error('QUOTA_BYTES'));
 }
 
+let perms: PermissionsStub;
+
 beforeEach(() => {
   fakeBrowser.reset();
   document.body.innerHTML = BODY ?? '';
   vi.spyOn(console, 'error').mockImplementation(() => undefined);
+  // Granted every site, as before access became optional; the tests below take it away.
+  perms = stubPermissions(['<all_urls>']);
 });
 
 afterEach(() => {
   vi.restoreAllMocks();
+});
+
+describe('popup where the scope needs access Chrome has not granted', () => {
+  async function openTab(url: string): Promise<void> {
+    document.body.innerHTML = BODY ?? '';
+    vi.spyOn(fakeBrowser.tabs, 'query').mockResolvedValue([{ url, id: 7 }] as never);
+    await initPopup(document, fakeManage());
+    await flush();
+    await flush();
+  }
+  const grant = () => document.getElementById('grant-access') as HTMLButtonElement;
+
+  it('offers "Zezwól" on any site under "all", and starts on the tab once granted', async () => {
+    perms.granted.clear();
+    await setSiteScope('all');
+    await openTab('https://example.pl/');
+
+    expect(byId('access-missing').hidden).toBe(false);
+    expect(byId('access-missing').textContent.trim()).toBe(
+      'AInonim nie ma jeszcze dostępu do tej strony.',
+    );
+    expect(grant().hidden).toBe(false);
+
+    grant().click();
+    await flush();
+    await flush();
+
+    expect(perms.request).toHaveBeenCalledWith({ origins: ['<all_urls>'] });
+    expect(perms.executeScript).toHaveBeenCalledWith({
+      target: { tabId: 7, allFrames: true },
+      files: ['/content-scripts/content-any.js'],
+    });
+    expect(grant().hidden).toBe(true);
+  });
+
+  it('does not start on the tab when the user refuses', async () => {
+    perms.granted.clear();
+    perms.answer = false;
+    await setSiteScope('all');
+    await openTab('https://example.pl/');
+
+    grant().click();
+    await flush();
+
+    expect(perms.executeScript).not.toHaveBeenCalled();
+    expect(grant().hidden).toBe(false);
+    expect(grant().disabled).toBe(false);
+  });
+
+  it('needs nothing on a chat site, a blocked site or with "AI chats only"', async () => {
+    perms.granted.clear();
+    await setSiteScope('all');
+    await openTab('https://chatgpt.com/c/abc');
+    expect(grant().hidden).toBe(true);
+
+    await setSiteLevel('example.pl', 'off');
+    await openTab('https://example.pl/');
+    expect(grant().hidden).toBe(true);
+
+    await setSiteScope('chats');
+    await openTab('https://example.org/');
+    expect(grant().hidden).toBe(true);
+  });
+
+  it('asks for the site when "Dodaj do listy" adds it, after saving it', async () => {
+    perms.granted.clear();
+    await setSiteScope('list');
+    await openTab('https://example.pl/');
+
+    (document.getElementById('allow-site') as HTMLButtonElement).click();
+    await flush();
+    await flush();
+
+    expect(perms.request).toHaveBeenCalledWith({ origins: ['*://example.pl/*'] });
+    expect(perms.executeScript).toHaveBeenCalledOnce();
+    expect(grant().hidden).toBe(true);
+  });
+
+  it('hides "Zezwól" when access is granted elsewhere', async () => {
+    perms.granted.clear();
+    await setSiteScope('all');
+    await openTab('https://example.pl/');
+    expect(grant().hidden).toBe(false);
+
+    perms.grant('<all_urls>');
+    await flush();
+    await flush();
+    expect(grant().hidden).toBe(true);
+  });
+
+  it('says it in English', async () => {
+    setLocale('en');
+    perms.granted.clear();
+    await setSiteScope('all');
+    await openTab('https://example.pl/');
+    expect(byId('access-missing').hidden).toBe(false);
+    // The static texts come from the catalog when the page starts (startLocalizedPage).
+    expect(t().popup.accessMissing).toBe("AInonim doesn't have access to this site yet.");
+    expect(t().popup.grantAccess).toBe('Allow');
+  });
+
+  it('logs and shows nothing when the access check fails', async () => {
+    await setSiteScope('all');
+    vi.spyOn(fakeBrowser.permissions, 'contains').mockRejectedValue(new Error('no API'));
+    await openTab('https://example.pl/');
+    expect(grant().hidden).toBe(true);
+    expect(console.error).toHaveBeenCalled();
+  });
+
+  it('lets the user try again when the request itself fails', async () => {
+    perms.granted.clear();
+    await setSiteScope('all');
+    await openTab('https://example.pl/');
+    perms.request.mockRejectedValueOnce(new Error('no gesture'));
+
+    grant().click();
+    await flush();
+
+    expect(grant().disabled).toBe(false);
+    expect(console.error).toHaveBeenCalled();
+  });
+
+  it('logs when starting on the tab fails', async () => {
+    perms.granted.clear();
+    perms.executeScript.mockRejectedValueOnce(new Error('tab closed'));
+    await setSiteScope('all');
+    await openTab('https://example.pl/');
+
+    grant().click();
+    await flush();
+    await flush();
+
+    expect(console.error).toHaveBeenCalled();
+  });
 });
 
 describe('popup on a web page', () => {

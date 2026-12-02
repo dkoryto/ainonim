@@ -35,7 +35,9 @@ npm run measure
 ## 3. Bezpieczeństwo
 
 - [ ] Przegląd bezpieczeństwa diffu od poprzedniego tagu: `git diff v<poprzednia>..HEAD`. Szczególnie:
-      nowe uprawnienia lub hosty w manifeście, każde `fetch`/`XMLHttpRequest`/`WebSocket`/
+      nowe uprawnienia lub hosty w manifeście (`permissions`, `optional_host_permissions`,
+      `matches` skryptu treści; oczekiwane: `offscreen`, `storage`, `activeTab`, `scripting`,
+      opcjonalne `<all_urls>`, skrypt treści tylko na czatach AI), każde `fetch`/`XMLHttpRequest`/`WebSocket`/
       `sendBeacon`, zmiany CSP, obsługa wiadomości (`sender`), wstawianie tekstu do stron
       (`innerHTML`), zapis do `chrome.storage`.
 - [ ] `npm audit`: brak podatności high/critical w zależnościach trafiających do paczki.

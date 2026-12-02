@@ -45,7 +45,7 @@ Jak działa:
 • Dla każdej strony wybierasz: ostrzegaj albo wyłączone. W ustawieniach wyłączysz kategorie, których nie chcesz wykrywać.
 • Dziennik maskowania zapisuje tylko liczby (kiedy, na jakiej stronie, ile danych jakiego rodzaju), nigdy samych danych. Można go wyeksportować do CSV, wydrukować jako raport albo wyłączyć.
 
-Obsługiwane czaty: przywracanie oryginałów i maskowanie przy wysyłce działają w ChatGPT, Claude, Gemini, Grok, Perplexity, Kimi, DeepSeek, Mistral Le Chat, Microsoft Copilot i Qwen. Wykrywanie i ręczne maskowanie działają w polach tekstowych na każdej stronie. AInonim nie jest powiązany z OpenAI, Anthropic, Google, xAI, Perplexity, Moonshot AI, DeepSeek, Mistral AI, Microsoft ani Alibaba.
+Obsługiwane czaty: przywracanie oryginałów i maskowanie przy wysyłce działają w ChatGPT, Claude, Gemini, Grok, Perplexity, Kimi, DeepSeek, Mistral Le Chat, Microsoft Copilot i Qwen. Na innych stronach (formularze, poczta, edytory) AInonim działa po Twojej zgodzie: na wszystkich albo tylko na wybranych. AInonim nie jest powiązany z OpenAI, Anthropic, Google, xAI, Perplexity, Moonshot AI, DeepSeek, Mistral AI, Microsoft ani Alibaba.
 
 Prywatność:
 • Wykrywanie działa w całości w przeglądarce: otwarta biblioteka polanon uruchomiona przez Pyodide (WebAssembly), dołączona do paczki rozszerzenia.
@@ -73,12 +73,14 @@ Ochrona polskich danych osobowych w tekście, który użytkownik wpisuje w przeg
 
 ### Uzasadnienie uprawnień
 
-| Uprawnienie                                                                    | Uzasadnienie                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `offscreen`                                                                    | Wykrywanie wykonuje biblioteka polanon w Pyodide (WebAssembly), dołączonym do paczki. Działa w dokumencie offscreen, bo service worker MV3 jest usypiany po bezczynności i interpreter trzeba by ładować od nowa przy każdym wybudzeniu; skrypty treści nie mogą go uruchomić, bo działają w kontekście strony. Dokument offscreen przyjmuje polecenia tylko od service workera rozszerzenia.                                                                                                |
-| `storage`                                                                      | Trzy obszary: `storage.session`: pary znacznik → oryginał dla rozmów w czatach AI, potrzebne, żeby pokazać oryginały w odpowiedziach; tylko w pamięci, kasowane po zamknięciu przeglądarki, dostępne wyłącznie dla service workera. `storage.sync`: ustawienia (poziom dla stron, tryb maskowania, wyświetlanie, wyłączone kategorie, włączenie dziennika) i własne słowa użytkownika. `storage.local`: dziennik maskowania (czas, nazwa hosta, liczby według kategorii, bez samych danych). |
-| `activeTab`                                                                    | Okienko rozszerzenia odczytuje adres bieżącej karty po kliknięciu ikony przez użytkownika, żeby pokazać ustawienie dla tej strony i dane zapamiętane w tej rozmowie. Bez uprawnienia `tabs` i bez dostępu do historii.                                                                                                                                                                                                                                                                       |
-| Dostęp do stron: skrypt treści na `<all_urls>`, także w ramkach (`all_frames`) | Pola tekstowe, w które użytkownik może wpisać dane osobowe, są na dowolnych stronach i często w ramkach (edytory, formularze osadzone). Skrypt czyta tylko pole, które użytkownik edytuje, pomija pola haseł, kart i kodów jednorazowych i nic nie wysyła poza rozszerzenie. Na stronach ustawionych jako „Wyłączone” nie analizuje pól.                                                                                                                                                     |
+| Uprawnienie                                                                       | Uzasadnienie                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `offscreen`                                                                       | Wykrywanie wykonuje biblioteka polanon w Pyodide (WebAssembly), dołączonym do paczki. Działa w dokumencie offscreen, bo service worker MV3 jest usypiany po bezczynności i interpreter trzeba by ładować od nowa przy każdym wybudzeniu; skrypty treści nie mogą go uruchomić, bo działają w kontekście strony. Dokument offscreen przyjmuje polecenia tylko od service workera rozszerzenia.                                                                                                |
+| `storage`                                                                         | Trzy obszary: `storage.session`: pary znacznik → oryginał dla rozmów w czatach AI, potrzebne, żeby pokazać oryginały w odpowiedziach; tylko w pamięci, kasowane po zamknięciu przeglądarki, dostępne wyłącznie dla service workera. `storage.sync`: ustawienia (poziom dla stron, tryb maskowania, wyświetlanie, wyłączone kategorie, włączenie dziennika) i własne słowa użytkownika. `storage.local`: dziennik maskowania (czas, nazwa hosta, liczby według kategorii, bez samych danych). |
+| `activeTab`                                                                       | Okienko rozszerzenia odczytuje adres bieżącej karty po kliknięciu ikony przez użytkownika, żeby pokazać ustawienie dla tej strony i dane zapamiętane w tej rozmowie. Gdy użytkownik właśnie dał dostęp do tej strony, okienko uruchamia na niej skrypt treści od razu, bez przeładowania karty. Bez uprawnienia `tabs` i bez dostępu do historii.                                                                                                                                            |
+| `scripting`                                                                       | Rejestruje skrypt treści na stronach spoza czatów AI, do których użytkownik dał dostęp (opcjonalne uprawnienia do hostów), i usuwa rejestrację, gdy dostęp cofnie. Uruchamia też ten skrypt w bieżącej karcie zaraz po zgodzie. Nie wstrzykuje kodu z sieci: tylko plik z paczki.                                                                                                                                                                                                            |
+| Skrypt treści na obsługiwanych czatach AI (`matches`, także w ramkach)            | Na ChatGPT, Claude, Gemini, Grok, Perplexity, Kimi, DeepSeek, Mistral Le Chat, Microsoft Copilot i Qwen skrypt wykrywa dane w polu wiadomości, maskuje je przed wysłaniem i przywraca oryginały w odpowiedziach na ekranie użytkownika. Czyta tylko pole, które użytkownik edytuje, i wiadomości czatu (szuka w nich znaczników); nic nie wysyła poza rozszerzenie.                                                                                                                          |
+| Opcjonalnie: dostęp do wszystkich stron (`optional_host_permissions: <all_urls>`) | Nie jest przyznawany przy instalacji. Chrome pyta o niego dopiero, gdy użytkownik wybierze „Na wszystkich stronach” albo doda stronę do listy (wtedy tylko o tę stronę). Pola tekstowe z danymi osobowymi są też poza czatami (formularze, poczta, edytory, często w ramkach). Skrypt pomija pola haseł, kart i kodów jednorazowych, a na stronach ustawionych jako „Wyłączone” nie analizuje pól.                                                                                           |
 
 ### Zdalny kod
 
@@ -232,7 +234,7 @@ How it works:
 • Per site you choose: warn or off. In the settings you can switch off categories you do not want detected.
 • The masking log records only counts (when, on which site, how many values of which kind), never the data itself. It can be exported as CSV, printed as a report or switched off.
 
-Supported chats: restoring originals and masking on send work in ChatGPT, Claude, Gemini, Grok, Perplexity, Kimi, DeepSeek, Mistral Le Chat, Microsoft Copilot and Qwen. Detection and manual masking work in text fields on any site. AInonim is not affiliated with OpenAI, Anthropic, Google, xAI, Perplexity, Moonshot AI, DeepSeek, Mistral AI, Microsoft or Alibaba.
+Supported chats: restoring originals and masking on send work in ChatGPT, Claude, Gemini, Grok, Perplexity, Kimi, DeepSeek, Mistral Le Chat, Microsoft Copilot and Qwen. On other sites (forms, webmail, editors) AInonim works once you allow it: on all sites or only on the ones you choose. AInonim is not affiliated with OpenAI, Anthropic, Google, xAI, Perplexity, Moonshot AI, DeepSeek, Mistral AI, Microsoft or Alibaba.
 
 Privacy:
 • Detection runs entirely in the browser: the open-source polanon library run by Pyodide (WebAssembly), bundled in the extension package.
@@ -272,13 +274,25 @@ Three areas. storage.session: token → original pairs for AI chat conversations
 **activeTab**
 
 ```
-When the user clicks the toolbar icon, the popup reads the current tab's URL to show the setting for that site and the data remembered for that conversation. The extension does not request the tabs permission and does not read browsing history.
+When the user clicks the toolbar icon, the popup reads the current tab's URL to show the setting for that site and the data remembered for that conversation. Right after the user grants access to that site, the popup starts the content script in the tab, so the page does not need a reload. The extension does not request the tabs permission and does not read browsing history.
 ```
 
-**Host permissions / content script on all sites (`<all_urls>`, all frames)**
+**scripting**
 
 ```
-Text fields where users type personal data exist on any website and often inside frames (embedded editors and forms), not only in AI chats. The content script reads only the field the user is editing, skips password, payment card and one-time-code fields, and sends nothing outside the extension. On sites the user sets to "off" it does not analyse fields. On the supported AI chats (ChatGPT, Claude, Gemini and seven others) it also restores the originals in answers on the user's screen.
+Registers the content script on sites beyond the AI chats that the user has granted access to (optional host permissions), and removes the registration when the access is revoked. It also starts that script in the current tab right after the user grants access. Only a file from the package is injected; no code comes from the network.
+```
+
+**Host permissions: content script on the supported AI chats (all frames)**
+
+```
+On ChatGPT, Claude, Gemini, Grok, Perplexity, Kimi, DeepSeek, Mistral Le Chat, Microsoft Copilot and Qwen the content script detects personal data in the message field, masks it before sending and restores the originals in answers on the user's screen. It reads only the field the user is editing and the chat messages (looking for tokens), skips password, payment card and one-time-code fields, and sends nothing outside the extension.
+```
+
+**Optional host permissions (`<all_urls>`)**
+
+```
+Not granted at install. Chrome asks for it only when the user chooses "On all sites", or adds a site to the list in "Only listed sites" (then only for that site's origin). Text fields where users type personal data also exist outside AI chats (forms, webmail, editors, often inside frames). The content script reads only the field the user is editing, skips password, payment card and one-time-code fields, and sends nothing outside the extension. On sites the user sets to "off" it does not analyse fields. Revoking the access in Chrome unregisters the script.
 ```
 
 ### Remote code

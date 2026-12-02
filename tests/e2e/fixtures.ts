@@ -41,21 +41,46 @@ export async function launchWithExtension(options: LaunchOptions = {}): Promise<
       ...(options.args ?? []),
     ],
   });
+  const worker = await serviceWorker(context);
   const language = options.language ?? 'pl';
   if (language !== 'auto') {
-    const worker = await serviceWorker(context);
     await worker.evaluate(
       (value) =>
-        (globalThis as unknown as SyncStorage).chrome.storage.sync.set({ language: value }),
+        (globalThis as unknown as ChromeInWorker).chrome.storage.sync.set({ language: value }),
       language,
     );
+  }
+  if (options.extensionPath === undefined) {
+    // The e2e build is granted every site (wxt.config.ts), as a user who chose "Na wszystkich
+    // stronach": set that scope and wait until the worker has registered the content script for
+    // the local test pages.
+    await worker.evaluate(() =>
+      (globalThis as unknown as ChromeInWorker).chrome.storage.sync.set({ siteScope: 'all' }),
+    );
+    await worker.evaluate(async () => {
+      for (let attempt = 0; attempt < 100; attempt++) {
+        if (
+          (
+            await (
+              globalThis as unknown as ChromeInWorker
+            ).chrome.scripting.getRegisteredContentScripts()
+          ).length > 0
+        )
+          return;
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+      throw new Error('the content script for other sites was never registered');
+    });
   }
   return context;
 }
 
-/** The part of chrome.* that launchWithExtension calls inside the service worker. */
-interface SyncStorage {
-  chrome: { storage: { sync: { set: (items: Record<string, unknown>) => Promise<void> } } };
+/** The parts of chrome.* that launchWithExtension calls inside the service worker. */
+interface ChromeInWorker {
+  chrome: {
+    storage: { sync: { set: (items: Record<string, unknown>) => Promise<void> } };
+    scripting: { getRegisteredContentScripts: () => Promise<unknown[]> };
+  };
 }
 
 type PageRequest =

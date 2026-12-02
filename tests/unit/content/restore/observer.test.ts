@@ -442,6 +442,7 @@ describe('pages the adapters did not foresee', () => {
   /** An adapter over hand-written markup: `.answer` and `.sent` elements, no composer. */
   const plain: SiteAdapter = {
     id: 'plain',
+    hosts: [],
     matches: () => true,
     conversationId: () => null,
     composer: () => null,

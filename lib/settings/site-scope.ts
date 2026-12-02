@@ -10,7 +10,11 @@ import { SYNC_ITEM_QUOTA_BYTES, onSyncChange, syncedSetting } from './storage';
 export const SITE_SCOPES = ['all', 'chats', 'list'] as const;
 export type SiteScope = (typeof SITE_SCOPES)[number];
 
-export const DEFAULT_SITE_SCOPE: SiteScope = 'all';
+/**
+ * "Only AI chats": it needs no permission beyond the chat sites. `all` and `list` need access to
+ * other sites, which the user grants when choosing them (lib/sites/host-access.ts).
+ */
+export const DEFAULT_SITE_SCOPE: SiteScope = 'chats';
 
 /** storage.sync key holding the SiteScope; absent means the default. */
 export const SITE_SCOPE_KEY = 'siteScope';

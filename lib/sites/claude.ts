@@ -56,6 +56,7 @@ function sendButton(doc: Document): HTMLElement | null {
 
 export const claude: SiteAdapter = {
   id: 'claude',
+  hosts: ['claude.ai'],
   matches: (url) => url.hostname === 'claude.ai',
   conversationId: (url) => pathId(url, CONVERSATION_PATH),
   composer,

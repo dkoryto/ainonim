@@ -5,6 +5,21 @@ wersje: [SemVer](https://semver.org/lang/pl/).
 
 ## [Unreleased]
 
+### Zmienione
+
+- Dostęp do stron innych niż czaty AI jest opcjonalny. Po instalacji AInonim działa tylko w
+  obsługiwanych czatach AI (domyślny zakres „Tylko w czatach AI”), a Chrome przy instalacji pyta
+  już tylko o te strony. Wybranie „Na wszystkich stronach” prosi o dostęp do wszystkich stron, a
+  dodanie strony do listy w trybie „Tylko wybrane strony” – o dostęp tylko do niej.
+- Nowe uprawnienie `scripting`: rejestruje skrypt treści na stronach, do których dano dostęp.
+  Okienko po zgodzie uruchamia go od razu na bieżącej karcie, bez przeładowania.
+
+### Uwaga przy aktualizacji
+
+- Kto miał dotąd zakres „Na wszystkich stronach” (także jako domyślny), zachowuje go, ale Chrome
+  odbiera rozszerzeniu dostęp do stron innych niż czaty AI. Okienko i ustawienia pokazują wtedy
+  przycisk „Zezwól”, który przywraca działanie na wszystkich stronach. Czaty AI działają bez zmian.
+
 ## [0.6.0] - 2026-12-02
 
 ### Dodane

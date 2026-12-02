@@ -31,6 +31,7 @@ export function simpleChat(spec: SimpleChat): SiteAdapter {
   const answerRoots = (doc: Document): HTMLElement[] => outermostMatches(doc, spec.answers);
   return {
     id: spec.id,
+    hosts: spec.hosts,
     matches: (url) => hosts.has(url.hostname),
     conversationId: (url) => pathId(url, spec.conversationPath),
     composer,

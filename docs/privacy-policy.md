@@ -23,7 +23,7 @@ English version below.
 ### Co robi AInonim
 
 AInonim to rozszerzenie przeglądarki Chrome. Wykrywa polskie dane osobowe w polu tekstowym, które
-edytujesz na dowolnej stronie, i na Twoje polecenie zastępuje je znacznikami (np. `<OSOBA_1>`)
+edytujesz na stronie, na której działa, i na Twoje polecenie zastępuje je znacznikami (np. `<OSOBA_1>`)
 albo ogólnym opisem. W obsługiwanych czatach AI pokazuje Ci z powrotem oryginały w miejscu
 znaczników w odpowiedziach i wysłanych wiadomościach.
 
@@ -43,6 +43,13 @@ ani kodów jednorazowych, a także pól ukrytych, wyłączonych i tylko do odczy
 ani obrazów dołączanych do wiadomości.
 
 Na stronie, dla której wybierzesz „Wyłączone”, rozszerzenie nie analizuje pól.
+
+Po instalacji rozszerzenie działa tylko w obsługiwanych czatach AI. Na innych stronach działa
+dopiero wtedy, gdy na to pozwolisz: wybierając „Na wszystkich stronach” (Chrome pyta wtedy o
+dostęp do wszystkich stron) albo dodając stronę do listy w trybie „Tylko wybrane strony” (Chrome
+pyta o dostęp tylko do niej). Zgodę możesz cofnąć w `chrome://extensions` → Szczegóły → „Dostęp do
+witryn”. Uprawnienie `scripting` służy wyłącznie do uruchamiania skryptu rozszerzenia z paczki na
+stronach, do których dałeś dostęp.
 
 ### Gdzie dane są przetwarzane
 
@@ -157,7 +164,7 @@ Pytania o prywatność: [dk@8c.pl](mailto:dk@8c.pl).
 ### What AInonim does
 
 AInonim is a Chrome extension. It detects Polish personal data in the text field you are editing
-on any site and, when you tell it to, replaces it with tokens (e.g. `<OSOBA_1>`) or a general
+on a site where it works and, when you tell it to, replaces it with tokens (e.g. `<OSOBA_1>`) or a general
 description. In supported AI chats it shows you the originals again in place of the tokens in
 answers and sent messages.
 
@@ -177,6 +184,12 @@ The extension does not read password fields, fields marked as payment card data
 check files or images attached to messages.
 
 On a site you set to "Wyłączone" (off), the extension does not analyse fields.
+
+After installation the extension works only in the supported AI chats. On other sites it works
+only once you allow it: by choosing "On all sites" (Chrome then asks for access to all sites) or by
+adding a site to the list in "Only listed sites" (Chrome asks for access to that site only). You
+can revoke this in `chrome://extensions` → Details → "Site access". The `scripting` permission is
+used only to run the extension's own script from the package on the sites you granted access to.
 
 ### Where data is processed
 

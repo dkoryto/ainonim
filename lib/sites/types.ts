@@ -4,6 +4,11 @@
 
 export interface SiteAdapter {
   id: string;
+  /**
+   * The site's hostnames. They are the static content script's matches (lib/sites/match-patterns.ts),
+   * so `matches` must accept exactly these.
+   */
+  hosts: readonly string[];
   matches(url: URL): boolean;
   /** The conversation the page shows, or null for a new chat that has no id yet. */
   conversationId(url: URL): string | null;

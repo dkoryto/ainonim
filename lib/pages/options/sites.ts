@@ -1,6 +1,9 @@
 // Tab "Strony": where AInonim works. The scope (every site, AI chats only, or an allow-list), the
 // chat sites AInonim supports, the allow-list and the block-list (sites set to "Wyłączone", the
-// same setting as the switch in the popup).
+// same setting as the switch in the popup). "Na wszystkich stronach" and the allow-list need
+// Chrome's permission for the sites they cover (lib/sites/host-access.ts): choosing them asks for
+// it, and a notice with "Zezwól" stays while some of it is missing.
+import { browser } from 'wxt/browser';
 import {
   MAX_ALLOWED_SITES,
   SYNC_ITEM_QUOTA_BYTES,
@@ -20,6 +23,8 @@ import {
   parseSitePattern,
 } from '~/lib/settings';
 import { type SiteAdapter, adapters } from '~/lib/sites';
+import { missingOrigins, requestOrigins, requiredOrigins } from '~/lib/sites/host-access';
+import { originOfSitePattern } from '~/lib/sites/match-patterns';
 import { button } from '~/lib/pages/controls';
 import { t } from '~/lib/i18n';
 import { heading, make } from './dom';
@@ -181,12 +186,75 @@ function chatList(doc: Document): HTMLElement {
   return section;
 }
 
-export async function mountSites(panel: HTMLElement): Promise<void> {
-  const doc = panel.ownerDocument;
-  const text = t().options.sites;
-  const scopeGroup = radioGroup(doc, 'site-scope', text.scopeLegend, scopeOptions());
+/** Ask for `origins` without letting a failed or refused request break the caller. */
+function ask(origins: readonly string[]): void {
+  requestOrigins(origins).catch((error: unknown) => {
+    console.error('AInonim: asking for access failed', error);
+  });
+}
 
-  const allowed = siteListEditor(doc, {
+interface AccessNotice {
+  element: HTMLElement;
+  refresh: (scope: SiteScope, sites: readonly string[]) => Promise<void>;
+}
+
+/** "AInonim nie ma jeszcze uprawnień…" with "Zezwól", shown while the scope lacks access. */
+function accessNotice(doc: Document): AccessNotice {
+  const text = t().options.sites;
+  const element = make(doc, 'div', 'access-notice');
+  element.setAttribute('role', 'status');
+  const message = make(doc, 'p', 'access-notice-text');
+  const grant = button(doc, text.grantAccess, 'access-grant');
+  element.append(message, grant);
+  element.hidden = true;
+  /** Known before a click, so the request runs within it. */
+  let missing: string[] = [];
+  let generation = 0;
+  grant.addEventListener('click', () => {
+    ask(missing);
+  });
+  const refresh = async (scope: SiteScope, sites: readonly string[]): Promise<void> => {
+    const mine = ++generation;
+    const next = await missingOrigins(requiredOrigins(scope, sites)).catch((error: unknown) => {
+      console.error('AInonim: checking the site access failed', error);
+      return [];
+    });
+    if (mine !== generation) return;
+    missing = next;
+    element.hidden = missing.length === 0;
+    message.textContent =
+      scope === 'all' ? text.accessAllMissing : text.accessListMissing(missing.length);
+  };
+  return { element, refresh };
+}
+
+/**
+ * Save the scope the user picks. `chosen` runs within the click, right after the save starts (so
+ * a permission request keeps the user's gesture); a failed save puts the stored scope back.
+ */
+function onScopeChosen(
+  group: HTMLFieldSetElement,
+  chosen: (scope: SiteScope) => void,
+  showScope: (scope: SiteScope) => void,
+): void {
+  group.addEventListener('change', (event) => {
+    const value = (event.target as HTMLInputElement).value;
+    if (!isSiteScope(value)) return;
+    const saved = setSiteScope(value);
+    chosen(value);
+    void saved.catch(async () => {
+      showScope(await getSiteScope());
+    });
+  });
+}
+
+/**
+ * The allow-list editor. Adding a site saves it, then asks Chrome for that site within the user's
+ * click (in the "list" scope); removing it gives its access back.
+ */
+function allowedSitesEditor(doc: Document, scope: () => SiteScope): SiteListEditor {
+  const text = t().options.sites;
+  return siteListEditor(doc, {
     className: 'allowed',
     title: text.allowedTitle,
     hint: text.allowedHint,
@@ -194,10 +262,34 @@ export async function mountSites(panel: HTMLElement): Promise<void> {
     placeholder: text.allowedPlaceholder,
     allowWildcard: true,
     max: MAX_ALLOWED_SITES,
-    add: addAllowedSite,
-    remove: removeAllowedSite,
+    add: (pattern) => {
+      const saved = addAllowedSite(pattern);
+      if (scope() === 'list') ask([originOfSitePattern(pattern)]);
+      return saved;
+    },
+    remove: (pattern) => {
+      const removed = removeAllowedSite(pattern);
+      void browser.permissions
+        .remove({ origins: [originOfSitePattern(pattern)] })
+        .catch(() => undefined);
+      return removed;
+    },
     saveError,
   });
+}
+
+export async function mountSites(panel: HTMLElement): Promise<void> {
+  const doc = panel.ownerDocument;
+  const text = t().options.sites;
+  const scopeGroup = radioGroup(doc, 'site-scope', text.scopeLegend, scopeOptions());
+  const notice = accessNotice(doc);
+  let currentScope: SiteScope = 'chats';
+  let currentSites: readonly string[] = [];
+  const refreshNotice = (): void => {
+    void notice.refresh(currentScope, currentSites);
+  };
+
+  const allowed = allowedSitesEditor(doc, () => currentScope);
   const blocked = siteListEditor(doc, {
     className: 'blocked',
     title: text.blockedTitle,
@@ -212,19 +304,28 @@ export async function mountSites(panel: HTMLElement): Promise<void> {
   });
 
   const showScope = (scope: SiteScope): void => {
+    currentScope = scope;
     checkRadio(scopeGroup, scope);
     allowed.section.hidden = scope !== 'list';
+    refreshNotice();
   };
-  scopeGroup.addEventListener('change', (event) => {
-    const value = (event.target as HTMLInputElement).value;
-    if (!isSiteScope(value)) return;
-    allowed.section.hidden = value !== 'list';
-    void setSiteScope(value).catch(async () => {
-      showScope(await getSiteScope());
-    });
-  });
+  const showAllowed = (sites: readonly string[]): void => {
+    currentSites = sites;
+    allowed.show(sites);
+    refreshNotice();
+  };
+  onScopeChosen(
+    scopeGroup,
+    (value) => {
+      allowed.section.hidden = value !== 'list';
+      ask(requiredOrigins(value, currentSites));
+    },
+    showScope,
+  );
   onSiteScopeChange(showScope);
-  onAllowedSitesChange(allowed.show);
+  onAllowedSitesChange(showAllowed);
+  browser.permissions.onAdded.addListener(refreshNotice);
+  browser.permissions.onRemoved.addListener(refreshNotice);
   const reloadBlocked = async (): Promise<void> => {
     blocked.show(await getBlockedSites().catch(() => []));
   };
@@ -232,13 +333,14 @@ export async function mountSites(panel: HTMLElement): Promise<void> {
     void reloadBlocked();
   });
 
-  showScope(await getSiteScope().catch(() => 'all' as const));
-  allowed.show(await getAllowedSites().catch(() => []));
+  showAllowed(await getAllowedSites().catch(() => []));
+  showScope(await getSiteScope().catch(() => 'chats' as const));
   await reloadBlocked();
 
   panel.replaceChildren(
     ...heading(doc, text.title, text.titleHint),
     scopeGroup,
+    notice.element,
     allowed.section,
     chatList(doc),
     blocked.section,
