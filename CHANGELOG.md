@@ -5,6 +5,8 @@ wersje: [SemVer](https://semver.org/lang/pl/).
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-02
+
 ### Dodane
 
 - Angielska wersja interfejsu: okienko, ustawienia, panel przy polu, podpowiedzi w czacie, dziennik
@@ -13,6 +15,25 @@ wersje: [SemVer](https://semver.org/lang/pl/).
   w sklepie też jest w obu językach.
 - W wersji angielskiej uogólnienia wpisywane do tekstu są po angielsku (np. `[person]`, `[date]`),
   a eksport dziennika CSV ma angielskie nagłówki. Znaczniki (`<OSOBA_1>`) się nie zmieniają.
+
+### Poprawione
+
+- Maskowanie przy wysyłce: gdy czat na chwilę wyłącza przycisk wysyłania, ponowna wysyłka czeka, aż
+  przycisk znów zadziała, zamiast go pomijać.
+- Ikona przy polu ma większy obszar kliknięcia (24 px, zgodnie z WCAG 2.2), sam znak dalej ma 20 px.
+- Zamknięcie dokumentu offscreen w trakcie jego otwierania nie zostawia już otwartego dokumentu.
+
+### Bezpieczeństwo
+
+- Błędy silnika w konsoli dokumentu offscreen nie zawierają już treści błędu, która mogła cytować
+  analizowany tekst.
+- Sprawdzanie własnych wzorców (wyrażeń regularnych) odrzuca więcej kształtów grożących bardzo
+  wolnym działaniem: powtarzaną alternatywę, np. `(a|aa)+`, i powtarzane odwołanie wsteczne.
+
+### Zmienione
+
+- Reguły wykrywania (wyłączone kategorie, własne słowa) są trzymane w pamięci workera, a zapis
+  ostatnio używanych rozmów pomija zbędne zapisy.
 
 ## [0.5.3] - 2026-12-01
 
@@ -308,7 +329,8 @@ Pierwsza wersja (MVP).
 - Mapowania znacznik → oryginał tylko w pamięci sesji service workera, z kontrolą dostępu per strona.
 - Testy jednostkowe i e2e, w tym test, że dane nie opuszczają przeglądarki; CI na GitHub Actions.
 
-[Unreleased]: https://github.com/dkoryto/ainonim/compare/v0.5.3...HEAD
+[Unreleased]: https://github.com/dkoryto/ainonim/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/dkoryto/ainonim/compare/v0.5.3...v0.6.0
 [0.5.3]: https://github.com/dkoryto/ainonim/compare/v0.5.2...v0.5.3
 [0.5.2]: https://github.com/dkoryto/ainonim/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/dkoryto/ainonim/compare/v0.5.0...v0.5.1

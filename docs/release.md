@@ -7,8 +7,9 @@ fikcyjnych danych.
 
 - [ ] Ustal numer wersji (semver) i podbij `version` w `package.json` (WXT bierze z niego wersję
       manifestu): `npm version <x.y.z> --no-git-tag-version`.
-- [ ] Sprawdź, że `description` w `wxt.config.ts` zgadza się z krótkim opisem w
-      `docs/store-listing.md` (≤ 132 znaki).
+- [ ] Sprawdź, że opis w `public/_locales/pl/messages.json` i `public/_locales/en/messages.json`
+      (`extDescription`, manifest bierze go przez `__MSG_extDescription__`) zgadza się z krótkim
+      opisem w `docs/store-listing.md` (≤ 132 znaki).
 - [ ] Jeśli zmieniła się wersja polanon lub Pyodide: zaktualizuj `NOTICE` i nazwę koła w `vendor/`.
 
 ## 2. Testy i pomiary

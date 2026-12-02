@@ -3,7 +3,8 @@
 Teksty do formularza w Chrome Web Store Developer Dashboard dla bieżącej wersji. Polska wersja jest
 główna; angielska poniżej (panel dewelopera jest po angielsku, więc uzasadnienia uprawnień i
 odpowiedzi w zakładce „Privacy practices” wpisuje się po angielsku). Krótki opis w sklepie pochodzi
-z pola `description` manifestu (`wxt.config.ts`), więc oba teksty muszą być zgodne.
+z opisu w manifeście (`extDescription` w `public/_locales/pl/messages.json` i
+`public/_locales/en/messages.json`), więc teksty muszą być zgodne.
 
 Wszystko, co oznaczono `[[DO UZUPEŁNIENIA: …]]`, uzupełnia właściciel konta wydawcy.
 
@@ -17,7 +18,7 @@ AInonim
 
 ### Krótki opis (127 znaków, limit 132)
 
-Ten sam tekst co `description` w `wxt.config.ts`:
+Ten sam tekst co `extDescription` w `public/_locales/pl/messages.json`:
 
 ```
 Wykrywa i maskuje polskie dane osobowe (PESEL, NIP, IBAN, imiona) w czatach AI i formularzach. Działa lokalnie, nic nie wysyła.
@@ -193,7 +194,8 @@ AInonim
 
 ### Short description (120 characters, limit 132)
 
-Only if an English listing is added; the manifest `description` is Polish.
+The same text as `extDescription` in `public/_locales/en/messages.json` (the manifest's default
+locale, used for every language other than Polish).
 
 ```
 Detects and masks Polish personal data (PESEL, NIP, IBAN, names) in AI chats and web forms. Runs locally, sends nothing.

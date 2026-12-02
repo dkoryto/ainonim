@@ -1,6 +1,6 @@
 {
   "extDescription": {
-    "message": "Detects and masks Polish personal data (PESEL, NIP, IBAN, names) in AI chats and forms. Runs locally, sends nothing.",
+    "message": "Detects and masks Polish personal data (PESEL, NIP, IBAN, names) in AI chats and web forms. Runs locally, sends nothing.",
     "description": "Manifest description, shown in Chrome's extension list and the store (max 132 characters)."
   }
 }
