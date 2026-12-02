@@ -4,6 +4,9 @@
 // (assets/store/hires/). The model's answer is inserted by this script the way the site would add
 // it; the icon, panel, masking, restoring, options page and popup are the extension's own. All data
 // is fictitious.
+//
+// `npm run screenshots` makes the Polish set; `npm run screenshots -- --lang=en` the English one, in
+// assets/store/en/ (the English interface, with English messages around the same Polish data).
 import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import {
@@ -20,7 +23,8 @@ import {
   waitForPanelRows,
 } from './store-kit.js';
 
-const OUT = resolve(ROOT, 'assets/store');
+const LANGUAGE = process.argv.includes('--lang=en') ? 'en' : 'pl';
+const OUT = resolve(ROOT, LANGUAGE === 'en' ? 'assets/store/en' : 'assets/store');
 const HIRES = resolve(OUT, 'hires');
 
 // The chat in 800×500 CSS pixels: ×1.6 gives 1280×800 with the panel large enough to read.
@@ -32,16 +36,35 @@ const STORE_WIDTH = 1280;
 const HIRES_FACTOR = 2;
 
 const CONVERSATION = '6823f1c4-5b0e-8a2d-9e41-7c3a0d52b1f8';
-const FIRST_MESSAGE =
-  'Napisz krótką odpowiedź do klienta: Jan Kowalski, PESEL 50810112354, prosi o zwrot ' +
-  'pieniędzy na konto PL61109010140000071219812874.';
 const FIRST_ROWS = 3;
-const ANSWER = [
-  'Dzień dobry, <OSOBA_1:wołacz>,',
-  'dziękujemy za zgłoszenie. Zwrot pieniędzy trafi na rachunek <IBAN_1> w ciągu 14 dni.',
-  'Pozdrawiamy, Dział Obsługi Klienta',
-];
-const SECOND_MESSAGE = 'Dodaj, że potwierdzenie wyślemy na adres jan.kowalski@example.pl.';
+const TEXTS = {
+  pl: {
+    firstMessage:
+      'Napisz krótką odpowiedź do klienta: Jan Kowalski, PESEL 50810112354, prosi o zwrot ' +
+      'pieniędzy na konto PL61109010140000071219812874.',
+    answer: [
+      'Dzień dobry, <OSOBA_1:wołacz>,',
+      'dziękujemy za zgłoszenie. Zwrot pieniędzy trafi na rachunek <IBAN_1> w ciągu 14 dni.',
+      'Pozdrawiamy, Dział Obsługi Klienta',
+    ],
+    secondMessage: 'Dodaj, że potwierdzenie wyślemy na adres jan.kowalski@example.pl.',
+    composer: 'Wiadomość',
+    send: 'Wyślij',
+  },
+  en: {
+    firstMessage:
+      'Write a short reply to our client Jan Kowalski, PESEL 50810112354, who asks for a ' +
+      'refund to account PL61109010140000071219812874.',
+    answer: [
+      'Dear <OSOBA_1>,',
+      'thank you for your message. The refund will reach account <IBAN_1> within 14 days.',
+      'Kind regards, Customer Service',
+    ],
+    secondMessage: 'Add that we will send the confirmation to jan.kowalski@example.pl.',
+    composer: 'Message',
+    send: 'Send',
+  },
+}[LANGUAGE];
 
 const CUSTOM_WORDS = [
   { value: 'Projekt Zefir', regex: false },
@@ -109,7 +132,11 @@ async function shoot(page, size, name, prepare) {
   }
 }
 
-const { context, worker, extensionId } = await launch({ viewport: CHAT, deviceScaleFactor: 1.6 });
+const { context, worker, extensionId } = await launch({
+  viewport: CHAT,
+  deviceScaleFactor: 1.6,
+  language: LANGUAGE,
+});
 
 try {
   await mkdir(HIRES, { recursive: true });
@@ -123,9 +150,9 @@ try {
   // 1. The panel at the chat composer, listing what was found.
   const chat = await context.newPage();
   await chat.goto(chatUrl(CONVERSATION));
-  const composer = chat.getByRole('textbox', { name: 'Wiadomość' });
+  const composer = chat.getByRole('textbox', { name: TEXTS.composer });
   await composer.click();
-  await chat.keyboard.type(FIRST_MESSAGE);
+  await chat.keyboard.type(TEXTS.firstMessage);
   await iconOf(chat).waitFor({ state: 'visible', timeout: 60_000 });
   await iconOf(chat).click();
   await waitForPanelRows(chat, FIRST_ROWS);
@@ -138,11 +165,11 @@ try {
   await chat.waitForFunction(() => document.body.innerText.includes('<OSOBA_1>'));
   const close = await closeButtonPoint(chat);
   await chat.mouse.click(close.x, close.y);
-  await chat.getByRole('button', { name: 'Wyślij' }).click();
-  await streamAnswer(chat, ANSWER);
+  await chat.getByRole('button', { name: TEXTS.send }).click();
+  await streamAnswer(chat, TEXTS.answer);
   await waitForAnswerText(chat, 'Kowalski');
   await composer.click();
-  await chat.keyboard.type(SECOND_MESSAGE);
+  await chat.keyboard.type(TEXTS.secondMessage);
   await iconOf(chat).click();
   await waitForPanelRows(chat, 1);
   const maskSecond = await maskButtonPoint(chat);
@@ -203,7 +230,7 @@ try {
   await popup.close();
   await stage.close();
 
-  // 4–5. The options page: "Ogólne" and "Kategorie".
+  // 4–5. The options page: "Ogólne" (General) and "Kategorie" (Categories).
   for (const [tab, name] of [
     ['general', SHOTS[3]],
     ['categories', SHOTS[4]],
