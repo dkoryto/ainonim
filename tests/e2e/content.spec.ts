@@ -90,13 +90,16 @@ async function expectPanelAt(page: Page, field: Locator, where: 'above' | 'below
   }
 }
 
-/** The icon is a 20 px square inside the field's bottom-right corner, 4 px from both edges. */
+/**
+ * The icon's button is a 24 px square (WCAG 2.2 target size; the 20 px glyph sits in 2 px of
+ * padding) inside the field's bottom-right corner, 2 px from both edges.
+ */
 async function expectIconInCorner(page: Page, field: Locator): Promise<void> {
   const [iconBox, fieldBox] = await Promise.all([boxOf(icon(page)), boxOf(field)]);
-  expect(iconBox.width).toBe(20);
-  expect(iconBox.height).toBe(20);
-  expect(Math.abs(fieldBox.x + fieldBox.width - 4 - (iconBox.x + iconBox.width))).toBeLessThan(1);
-  expect(Math.abs(fieldBox.y + fieldBox.height - 4 - (iconBox.y + iconBox.height))).toBeLessThan(1);
+  expect(iconBox.width).toBe(24);
+  expect(iconBox.height).toBe(24);
+  expect(Math.abs(fieldBox.x + fieldBox.width - 2 - (iconBox.x + iconBox.width))).toBeLessThan(1);
+  expect(Math.abs(fieldBox.y + fieldBox.height - 2 - (iconBox.y + iconBox.height))).toBeLessThan(1);
 }
 
 /** Load Pyodide first, so waiting for an icon that must not appear is not hidden by a cold start. */
