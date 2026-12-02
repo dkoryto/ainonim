@@ -10,6 +10,12 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # TypeScript 7 (the native compiler) has no JavaScript API, which typescript-eslint needs:
+      # `typescript` stays on 6 for it, and type checking runs on `typescript-native`
+      # (npm:typescript@7). Remove this once typescript-eslint supports TypeScript 7.
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
   # The workflow actions are pinned to commit SHAs; Dependabot updates the SHA and the comment.
   - package-ecosystem: github-actions
     directory: /

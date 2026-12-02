@@ -245,7 +245,13 @@ przebudowania koła polanon Python 3.11+ i lokalne repozytorium polanon.
 | `npm run screenshots`   | zrzuty ekranu do sklepu w `assets/store/`                                   |
 | `npm run measure`       | pomiary czasu zimnego startu i opóźnienia                                   |
 | `npm run lint`          | ESLint i Prettier                                                           |
-| `npm run typecheck`     | `tsc --noEmit`                                                              |
+| `npm run typecheck`     | `tsc --noEmit` z TypeScript 7 (pakiet `typescript-native`, zob. niżej)      |
+
+TypeScript jest w projekcie w dwóch wersjach. Typy sprawdza TypeScript 7 (natywny kompilator,
+`typescript-native` = `npm:typescript@7.x`), a `typescript` zostaje w wersji 6, bo typescript-eslint
+(reguły `strictTypeChecked`) potrzebuje jego API dla JavaScriptu, którego TypeScript 7 nie ma.
+Gdy typescript-eslint zacznie obsługiwać TypeScript 7, zostanie jeden pakiet; Dependabot do tego
+czasu nie proponuje `typescript` 7 (`.github/dependabot.yml`).
 
 Mostek testowy (`entrypoints/test-bridge.content.ts`) jest tylko w buildzie `--mode e2e`;
 `npm run build` sprawdza, że nie trafił do paczki produkcyjnej.
