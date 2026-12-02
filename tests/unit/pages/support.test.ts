@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { copyToClipboard, createSupportLinks, reviewUrl, storeUrl } from '~/lib/pages/support';
+import { setLocale } from '~/lib/i18n';
 
 describe('support links', () => {
   it('builds the store and review URLs from the extension id', () => {
@@ -61,5 +62,19 @@ describe('copyToClipboard', () => {
       new DOMException('Document is not focused.', 'NotAllowedError'),
     );
     expect(await copyToClipboard('x')).toBe(false);
+  });
+});
+
+describe('support links in English', () => {
+  it('uses the English texts', async () => {
+    setLocale('en');
+    const copy = vi.fn().mockResolvedValue(false);
+    const box = createSupportLinks(document, { extensionId: 'abc', coffeeUrl: '', copy });
+    expect(box.textContent).toBe('Like AInonim? Rate it · Recommend it');
+    const share = box.querySelector('button');
+    share?.click();
+    await vi.waitFor(() => {
+      expect(share?.textContent).toBe('Could not copy');
+    });
   });
 });

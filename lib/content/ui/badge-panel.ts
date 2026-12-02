@@ -1,6 +1,7 @@
 // The panel's fixed parts (header, notes, buttons) and how a badge state shows in them and in the
 // icon. The list of values in it is lib/content/ui/badge-list.ts.
 
+import { t } from '~/lib/i18n';
 import type { BadgeNotice, BadgeState, BadgeStatus } from './badge-types';
 import { element, makeButton } from './badge-dom';
 import type { FieldIcon, IconState } from './icon';
@@ -23,24 +24,18 @@ export interface PanelCounts {
   open: boolean;
 }
 
-const NOTES: Readonly<Record<BadgeStatus, string>> = {
-  idle: '',
-  analysing: 'Trwa analiza…',
-  done: 'Nie znaleziono danych osobowych.',
-  failed: 'Analiza nie powiodła się.',
-};
+function noteFor(status: BadgeStatus): string {
+  const panel = t().content.panel;
+  if (status === 'idle') return '';
+  if (status === 'analysing') return panel.analysing;
+  return status === 'done' ? panel.clear : panel.failed;
+}
 
 /** The line about sending shown at the top of the panel and in the icon's title. */
 export function noticeText(notice: BadgeNotice): string {
-  if (notice.kind === 'auto-masked') {
-    return `Zamaskowano automatycznie (${String(notice.count)}). „Cofnij” przywraca tekst.`;
-  }
-  const seconds = String(Math.round(notice.retryMs / 1000));
-  return (
-    'Nie wysłano: nie udało się zamaskować danych (analiza nie powiodła się albo trwała ' +
-    'za długo). ' +
-    `Wyślij ponownie w ciągu ${seconds} s, aby wysłać tekst bez maskowania.`
-  );
+  const panel = t().content.panel;
+  if (notice.kind === 'auto-masked') return panel.autoMasked(notice.count);
+  return panel.sendBlocked(Math.round(notice.retryMs / 1000));
 }
 
 function iconStateOf(status: BadgeStatus, rows: number, notice?: BadgeNotice): IconState {
@@ -53,9 +48,10 @@ function iconStateOf(status: BadgeStatus, rows: number, notice?: BadgeNotice): I
 }
 
 export function buildPanel(): PanelView {
+  const texts = t().content.panel;
   const panel = element('div', 'panel');
   panel.setAttribute('role', 'group');
-  panel.setAttribute('aria-label', 'AInonim: znalezione dane osobowe');
+  panel.setAttribute('aria-label', texts.label);
 
   const head = element('div', 'head');
   const count = element('span', 'count');
@@ -70,9 +66,9 @@ export function buildPanel(): PanelView {
   const list = element('ul', 'list');
 
   const actions = element('div', 'actions');
-  const maskButton = makeButton('mask', '', 'Zamaskuj zaznaczone dane osobowe w tym polu');
-  const revertButton = makeButton('revert', 'Cofnij', 'Cofnij ostatnie maskowanie w tym polu');
-  const closeButton = makeButton('close', '×', 'Zamknij panel AInonim');
+  const maskButton = makeButton('mask', '', texts.maskHint);
+  const revertButton = makeButton('revert', texts.revert, texts.revertHint);
+  const closeButton = makeButton('close', '×', texts.closeHint);
   actions.append(maskButton, revertButton, closeButton);
 
   panel.append(head, noticeLine, note, list, actions);
@@ -86,16 +82,16 @@ export function renderState(
   state: BadgeState,
   { rows, checked, open }: PanelCounts,
 ): void {
+  const texts = t().content.panel;
   view.maskButton.disabled = checked === 0 || state.status !== 'done';
-  view.maskButton.textContent = `Zamaskuj zaznaczone (${String(checked)})`;
+  view.maskButton.textContent = texts.mask(checked);
   view.revertButton.hidden = state.revert === 'none';
   view.revertButton.disabled = state.revert !== 'ready';
-  view.revertButton.title =
-    state.revert === 'stale' ? 'Tekst w polu zmienił się od maskowania' : 'Przywróć tekst';
+  view.revertButton.title = state.revert === 'stale' ? texts.revertStale : texts.revertReady;
   view.count.textContent = String(rows);
   view.list.hidden = rows === 0;
   view.note.hidden = rows > 0;
-  view.note.textContent = NOTES[state.status];
+  view.note.textContent = noteFor(state.status);
   const notice = state.notice ? noticeText(state.notice) : '';
   view.noticeLine.hidden = notice === '';
   view.noticeLine.textContent = notice;

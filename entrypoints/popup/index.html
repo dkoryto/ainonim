@@ -13,44 +13,66 @@
     <h1>AInonim</h1>
     <p id="host" class="host"></p>
     <fieldset id="level" hidden>
-      <legend>Na tej stronie</legend>
-      <label><input type="radio" name="level" value="warn" /> Ostrzegaj</label>
-      <label><input type="radio" name="level" value="off" /> Wyłączone</label>
+      <legend data-i18n="popup.levelLegend">Na tej stronie</legend>
+      <label
+        ><input type="radio" name="level" value="warn" />
+        <span data-i18n="popup.levelWarn">Ostrzegaj</span></label
+      >
+      <label
+        ><input type="radio" name="level" value="off" />
+        <span data-i18n="popup.levelOff">Wyłączone</span></label
+      >
     </fieldset>
     <div id="access" class="access" hidden>
       <p id="access-text" class="access-text"></p>
-      <button id="allow-site" type="button" class="secondary" hidden>Dodaj do listy</button>
+      <button id="allow-site" type="button" class="secondary" hidden data-i18n="popup.allowSite">
+        Dodaj do listy
+      </button>
     </div>
     <p id="note" class="note" hidden></p>
     <fieldset id="mask-mode">
-      <legend>Maskowanie</legend>
-      <label title="Maskujesz z panelu przy polu"
-        ><input type="radio" name="mask-mode" value="manual" /> Ręcznie</label
+      <legend data-i18n="popup.maskLegend">Maskowanie</legend>
+      <label title="Maskujesz z panelu przy polu" data-i18n-title="popup.maskManualHint"
+        ><input type="radio" name="mask-mode" value="manual" />
+        <span data-i18n="popup.maskManual">Ręcznie</span></label
       >
       <label
         title="W obsługiwanych czatach AI (ChatGPT, Claude, Gemini i innych) przed wysłaniem wiadomości wszystkie znalezione dane zostają zamienione na znaczniki"
-        ><input type="radio" name="mask-mode" value="auto" /> Przy wysyłce</label
+        data-i18n-title="popup.maskAutoHint"
+        ><input type="radio" name="mask-mode" value="auto" />
+        <span data-i18n="popup.maskAuto">Przy wysyłce</span></label
       >
       <label
         title="Automatycznie podczas pisania: chwilę po tym, jak przestaniesz pisać, znalezione dane zostają zamaskowane według ustawień kategorii, na każdej stronie"
-        ><input type="radio" name="mask-mode" value="typing" /> Przy pisaniu</label
+        data-i18n-title="popup.maskTypingHint"
+        ><input type="radio" name="mask-mode" value="typing" />
+        <span data-i18n="popup.maskTyping">Przy pisaniu</span></label
       >
     </fieldset>
     <fieldset id="display">
-      <legend>W odpowiedziach czatu pokazuj</legend>
+      <legend data-i18n="popup.displayLegend">W odpowiedziach czatu pokazuj</legend>
       <label
         title="Znaczniki są zamieniane na prawdziwe dane; po najechaniu widać, co wysłano do modelu"
-        ><input type="radio" name="display" value="restore" /> Oryginały</label
+        data-i18n-title="popup.displayRestoreHint"
+        ><input type="radio" name="display" value="restore" />
+        <span data-i18n="popup.displayRestore">Oryginały</span></label
       >
-      <label title="Tekst zostaje ze znacznikami; prawdziwe dane widać po najechaniu"
-        ><input type="radio" name="display" value="peek" /> Znaczniki</label
+      <label
+        title="Tekst zostaje ze znacznikami; prawdziwe dane widać po najechaniu"
+        data-i18n-title="popup.displayPeekHint"
+        ><input type="radio" name="display" value="peek" />
+        <span data-i18n="popup.displayPeek">Znaczniki</span></label
       >
     </fieldset>
     <section id="stored" class="stored" aria-labelledby="stored-title"></section>
     <p class="settings-link">
-      <a id="settings" href="#">Ustawienia: strony, kategorie, własne słowa…</a>
+      <a id="settings" href="#" data-i18n="popup.settingsLink"
+        >Ustawienia: strony, kategorie, własne słowa…</a
+      >
     </p>
-    <p class="info">Wykrywanie działa lokalnie w przeglądarce, tekst nigdzie nie jest wysyłany.</p>
+    <p class="info" data-i18n="popup.localOnly">
+      Wykrywanie działa lokalnie w przeglądarce, tekst nigdzie nie jest wysyłany.
+    </p>
     <div id="support"></div>
     <script type="module" src="./main.ts"></script>
   </body>

@@ -5,6 +5,7 @@
 // (never as HTML) and never logged.
 
 import type { DoneResponse, MappingsListResponse, StoredConversation } from '~/lib/shared/messages';
+import { t } from '~/lib/i18n';
 import { conversationKey } from '~/lib/shared/conversation-key';
 import { adapterFor } from '~/lib/sites';
 import { button, confirmPrompt } from './controls';
@@ -35,7 +36,8 @@ export function describeKey(key: string): { site: string; conversation: string }
   const siteId = separator > 0 ? key.slice(0, separator) : key;
   const id = separator > 0 ? key.slice(separator + 1) : '';
   const site = SITE_NAMES[siteId] ?? siteId;
-  if (id.startsWith(TEMPORARY_ID_PREFIX)) return { site, conversation: 'nowa rozmowa' };
+  if (id.startsWith(TEMPORARY_ID_PREFIX))
+    return { site, conversation: t().pages.stored.newConversation };
   const conversation = id.length > SHORT_ID_LENGTH ? `${id.slice(0, SHORT_ID_LENGTH)}…` : id;
   return { site, conversation };
 }
@@ -65,7 +67,7 @@ export function tokenLabel(token: string): string {
 }
 
 export function countLabel(count: number): string {
-  return `${String(count)} ${count === 1 ? 'wartość' : 'wartości'}`;
+  return t().pages.stored.count(count);
 }
 
 export interface StoredMappingsActions {
@@ -78,10 +80,6 @@ export interface StoredMappingsView {
   /** Read the stored conversations again and redraw the section. */
   reload: () => Promise<void>;
 }
-
-const ERROR_TEXT =
-  'Nie udało się odczytać ani usunąć zapamiętanych danych. Jeśli wtyczka była właśnie ' +
-  'aktualizowana, przeładuj ją w chrome://extensions i odśwież karty z czatem.';
 
 /** One conversation: a collapsible list of its pairs and a button to delete it. */
 function conversationItem(
@@ -98,7 +96,8 @@ function conversationItem(
   const details = make(doc, 'details');
   const summary = make(doc, 'summary');
   summary.append(make(doc, 'span', 'site', site), make(doc, 'span', 'conversation', shortId));
-  if (conversation.key === currentKey) summary.append(make(doc, 'span', 'current', 'ta karta'));
+  if (conversation.key === currentKey)
+    summary.append(make(doc, 'span', 'current', t().pages.stored.currentTab));
   summary.append(make(doc, 'span', 'count', countLabel(pairs.length)));
   summary.title = conversation.key;
 
@@ -114,8 +113,8 @@ function conversationItem(
   }
   details.append(summary, values);
 
-  const remove = button(doc, 'Usuń', 'danger-outline remove');
-  remove.setAttribute('aria-label', `Usuń dane rozmowy ${site} ${shortId}`);
+  const remove = button(doc, t().pages.stored.remove, 'danger-outline remove');
+  remove.setAttribute('aria-label', t().pages.stored.removeLabel(site, shortId));
   remove.addEventListener('click', () => {
     onRemove(remove);
   });
@@ -133,18 +132,19 @@ export function createStoredMappingsView(
   currentKey: string | null,
 ): StoredMappingsView {
   const doc = container.ownerDocument;
-  const heading = make(doc, 'h2', 'stored-title', 'Zapamiętane dane');
+  const texts = t().pages.stored;
+  const heading = make(doc, 'h2', 'stored-title', texts.title);
   heading.id = 'stored-title';
-  const empty = make(doc, 'p', 'stored-empty', 'Brak zapamiętanych danych.');
+  const empty = make(doc, 'p', 'stored-empty', texts.empty);
   const list = make(doc, 'ul', 'stored-list');
-  const error = make(doc, 'p', 'stored-error', ERROR_TEXT);
+  const error = make(doc, 'p', 'stored-error', texts.error);
   error.setAttribute('role', 'alert');
   error.hidden = true;
 
-  const clearAll = button(doc, 'Usuń wszystko', 'danger-outline clear-all');
+  const clearAll = button(doc, texts.clearAll, 'danger-outline clear-all');
   const confirm = confirmPrompt(doc, clearAll, {
-    question: 'Usunąć wszystkie zapamiętane dane?',
-    yes: 'Tak, usuń',
+    question: texts.clearAllQuestion,
+    yes: texts.clearAllYes,
     yesClass: 'danger confirm-yes',
     noClass: 'secondary confirm-no',
   });

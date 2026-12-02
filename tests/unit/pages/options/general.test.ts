@@ -1,11 +1,14 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
+import { setLocale } from '~/lib/i18n';
 import {
   getChatDisplay,
+  getLanguage,
   getLogEnabled,
   getMaskingMode,
   setChatDisplay,
+  setLanguage,
   setLogEnabled,
   setMaskingMode,
 } from '~/lib/settings';
@@ -153,5 +156,46 @@ describe('mountGeneral', () => {
     expect(checked('mask-mode')).toBe('typing');
     expect(checked('display')).toBe('peek');
     expect(logSwitch().checked).toBe(false);
+  });
+});
+
+describe('language', () => {
+  it('shows the stored language, saves a choice and follows changes made elsewhere', async () => {
+    await mountGeneral(panel);
+    expect(checked('language')).toBe('auto');
+
+    await choose(radio('language', 'en'));
+    expect(await getLanguage()).toBe('en');
+
+    await setLanguage('pl');
+    await flush();
+    expect(checked('language')).toBe('pl');
+  });
+
+  it('puts the choice back when saving fails', async () => {
+    await mountGeneral(panel);
+    failWrites();
+    await choose(radio('language', 'pl'));
+    expect(checked('language')).toBe('auto');
+  });
+
+  it('names each language in its own language', async () => {
+    setLocale('en');
+    await mountGeneral(panel);
+    const labels = [...panel.querySelectorAll('fieldset[name="language"] .choice-label')].map(
+      (label) => label.textContent,
+    );
+    expect(labels).toEqual(['Automatic (browser language)', 'Polski', 'English']);
+  });
+});
+
+describe('general tab in English', () => {
+  it('draws its headings and options in English', async () => {
+    setLocale('en');
+    await mountGeneral(panel);
+    expect(panel.querySelector('h2')?.textContent).toBe('General');
+    const legends = [...panel.querySelectorAll('legend')].map((legend) => legend.textContent);
+    expect(legends).toEqual(['Masking', 'In chat replies show', 'Język / Language']);
+    expect(panel.querySelector('.switch .choice-label')?.textContent).toBe('Keep a masking log');
   });
 });

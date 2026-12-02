@@ -1,5 +1,6 @@
 // Controls shared by the popup and the options tabs: a plain button, and the "are you sure?" step
 // in front of a destructive action.
+import { t } from '~/lib/i18n';
 import { make } from './options/dom';
 
 /** A `type="button"` button, so that inside a form it never submits it. */
@@ -28,7 +29,7 @@ export function confirmPrompt(
   const box = make(doc, 'div', 'confirm');
   box.setAttribute('role', 'group');
   const yes = button(doc, texts.yes, texts.yesClass);
-  const no = button(doc, 'Anuluj', texts.noClass);
+  const no = button(doc, t().pages.cancel, texts.noClass);
   box.append(make(doc, 'span', 'confirm-question', texts.question), yes, no);
   box.hidden = true;
 

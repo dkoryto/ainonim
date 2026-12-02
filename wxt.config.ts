@@ -42,8 +42,10 @@ const TEST_ONLY_ENTRYPOINTS = new Set(['test-bridge']);
 export default defineConfig({
   manifest: {
     name: 'AInonim',
-    description:
-      'Wykrywa i maskuje polskie dane osobowe (PESEL, NIP, IBAN, imiona) w czatach AI i formularzach. Działa lokalnie, nic nie wysyła.',
+    // The description comes from public/_locales/<locale>/messages.json: English by default,
+    // Polish for a Polish Chrome (and the store's Polish listing).
+    description: '__MSG_extDescription__',
+    default_locale: 'en',
     permissions: ['offscreen', 'storage', 'activeTab'],
     content_security_policy: {
       extension_pages: "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';",

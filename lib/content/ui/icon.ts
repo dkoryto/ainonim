@@ -3,6 +3,8 @@
 // values found, a green tick when nothing was found. Pressing it opens and closes the panel
 // (lib/content/ui/badge.ts), which places and shows it.
 
+import { t } from '~/lib/i18n';
+
 /** Hitbox width and height of the icon button in CSS pixels (WCAG 2.2 AA target size). */
 export const ICON_SIZE = 24;
 /** Transparent padding inside the button so the SVG stays 20 px while the target is 24 px. */
@@ -108,22 +110,23 @@ export interface FieldIcon {
 
 /** What the bubble says and how a screen reader names the button. */
 function describe(state: IconState): { bubble: string | null; label: string } {
+  const texts = t().content.icon;
   switch (state.kind) {
     case 'analysing':
-      return { bubble: null, label: 'AInonim: trwa analiza pola' };
+      return { bubble: null, label: texts.analysing };
     case 'found':
       return {
         bubble: state.count > 9 ? '9+' : String(state.count),
-        label: `AInonim: znalezione dane osobowe (${String(state.count)})`,
+        label: texts.found(state.count),
       };
     case 'clear':
-      return { bubble: '✓', label: 'AInonim: nie znaleziono danych osobowych' };
+      return { bubble: '✓', label: texts.clear };
     case 'failed':
-      return { bubble: '!', label: 'AInonim: analiza nie powiodła się' };
+      return { bubble: '!', label: texts.failed };
     case 'masked':
       return {
         bubble: state.count > 9 ? '9+' : String(state.count),
-        label: `AInonim: zamaskowano automatycznie (${String(state.count)})`,
+        label: texts.masked(state.count),
       };
   }
 }

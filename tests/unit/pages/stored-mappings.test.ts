@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { StoredConversation } from '~/lib/shared/messages';
+import { setLocale } from '~/lib/i18n';
 import {
   type StoredMappingsActions,
   conversationKeyOfUrl,
@@ -217,5 +218,27 @@ describe('createStoredMappingsView', () => {
     expect(items()).toHaveLength(2);
     expect(button('.confirm-yes').disabled).toBe(false);
     expect(container.querySelector<HTMLElement>('.stored-error')?.hidden).toBe(false);
+  });
+});
+
+describe('in English', () => {
+  it('counts values, names a new conversation and titles the section', async () => {
+    setLocale('en');
+    expect([1, 2, 5].map(countLabel)).toEqual(['1 value', '2 values', '5 values']);
+    expect(describeKey('chatgpt:tmp~1').conversation).toBe('new conversation');
+    const container = document.createElement('section');
+    const view = createStoredMappingsView(
+      container,
+      {
+        list: () => Promise.resolve({ id: 'l', ok: true, conversations: [] }),
+        remove: () => Promise.resolve({ id: 'd', ok: true }),
+        clearAll: () => Promise.resolve({ id: 'c', ok: true }),
+      },
+      null,
+    );
+    await view.reload();
+    expect(container.querySelector('h2')?.textContent).toBe('Stored data');
+    expect(container.querySelector('.stored-empty')?.textContent).toBe('No stored data.');
+    expect(container.querySelector('.clear-all')?.textContent).toBe('Delete all');
   });
 });

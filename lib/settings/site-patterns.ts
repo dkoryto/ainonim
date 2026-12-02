@@ -7,13 +7,6 @@ export type SitePatternProblem = 'empty' | 'invalid' | 'wildcard' | 'too-broad';
 export type SitePatternResult =
   { ok: true; pattern: string } | { ok: false; problem: SitePatternProblem };
 
-export const SITE_PATTERN_PROBLEMS: Record<SitePatternProblem, string> = {
-  empty: 'Wpisz adres strony.',
-  invalid: 'To nie jest poprawny adres strony, np. example.com albo *.example.com.',
-  wildcard: 'Tutaj wpisz jedną stronę, bez „*.”.',
-  'too-broad': 'Gwiazdka obejmuje całą domenę najwyższego poziomu – podaj np. *.example.com.',
-};
-
 const MAX_HOSTNAME_LENGTH = 253;
 const LABEL = /^(?!-)[a-z0-9_-]{1,63}(?<!-)$/;
 const IPV4 = /^\d{1,3}(?:\.\d{1,3}){3}$/;

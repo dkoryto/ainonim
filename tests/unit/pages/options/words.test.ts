@@ -2,7 +2,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { MAX_CUSTOM_WORDS, getCustomWords, setCustomWords } from '~/lib/settings';
-import { EXPORT_FORMAT, exportWords, importWords, mountWords } from '~/lib/pages/options/words';
+import { setLocale } from '~/lib/i18n';
+import {
+  EXPORT_FORMAT,
+  exportFileName,
+  exportWords,
+  importWords,
+  mountWords,
+} from '~/lib/pages/options/words';
 
 const word = (value: string) => ({ value, regex: false });
 
@@ -251,5 +258,23 @@ describe('mountWords', () => {
     await setCustomWords([word('Orzeł')]);
 
     expect(inputs(panel).map((input) => input.value)).toEqual(['Orzeł']);
+  });
+});
+
+describe('mountWords in English', () => {
+  it('labels the list, marks problems and reports imports in English', async () => {
+    setLocale('en');
+    await setCustomWords([{ value: '(a+)+', regex: true }]);
+    await mountWords(panel);
+
+    expect(panel.querySelector('h2')?.textContent).toBe('Own words');
+    expect(buttonNamed(panel, '+ Add word')).toBeDefined();
+    expect(panel.querySelector('.word-kind')?.textContent).toBe('pattern');
+    expect(panel.querySelector('.word-problem')?.textContent).toBe(
+      'The pattern may be too slow (nested repetition) – the entry is skipped.',
+    );
+    expect(inputs(panel)[0]?.getAttribute('aria-label')).toBe('Word, phrase or regular expression');
+    expect(importWords('nope', [])).toEqual({ ok: false, error: 'This is not a JSON file.' });
+    expect(exportFileName()).toBe('ainonim-own-words.json');
   });
 });

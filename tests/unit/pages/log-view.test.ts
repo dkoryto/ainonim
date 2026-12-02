@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { type LogEntry, summarize } from '~/lib/shared/log-entries';
 import { entriesTable, formatCount, rankList, summaryStats } from '~/lib/pages/log-view';
+import { setLocale } from '~/lib/i18n';
 
 const texts = (root: Element, selector: string): (string | null)[] =>
   [...root.querySelectorAll(selector)].map((element) => element.textContent);
@@ -57,5 +58,27 @@ describe('entriesTable', () => {
     expect(first?.querySelector('td.num')?.textContent).toBe('3');
     expect(first?.querySelector<HTMLElement>('td.num')?.title).toBe('ogólnie: 1');
     expect(second?.querySelector<HTMLElement>('td.num')?.title).toBe('');
+  });
+});
+
+describe('in English', () => {
+  it('labels the figures and columns and groups digits the English way', () => {
+    setLocale('en');
+    const stats = summaryStats(document, summarize([]));
+    expect(Array.from(stats.querySelectorAll('dt'), (dt) => dt.textContent)).toEqual([
+      'Maskings',
+      'Masked data',
+      'Sites',
+    ]);
+    expect(formatCount(1200)).toBe('1,200');
+    const table = entriesTable(document, []);
+    expect(Array.from(table.querySelectorAll('th'), (th) => th.textContent)).toEqual([
+      'Date',
+      'Site',
+      'How',
+      'Data',
+      'Categories',
+    ]);
+    expect(rankList(document, 'T', [], (name) => name).textContent).toBe('TNo data.');
   });
 });

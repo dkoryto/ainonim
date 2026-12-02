@@ -1,21 +1,17 @@
 // The masking log as CSV for a spreadsheet. Semicolons, because Polish Excel splits on them, and
 // a byte order mark, so it reads the file as UTF-8.
 
+import { t } from '~/lib/i18n';
 import { labelFor } from '~/lib/shared/labels';
 import { type LogEntry, SOURCE_LABELS } from '~/lib/shared/log-entries';
 
 const SEPARATOR = ';';
 const BOM = '﻿';
 
-export const CSV_HEADER = [
-  'data',
-  'strona',
-  'sposób',
-  'zamaskowane',
-  'uogólnione',
-  'razem',
-  'kategorie',
-] as const;
+/** The header row, in the interface language at export time. */
+export function csvHeader(): readonly string[] {
+  return t().detection.csv.header;
+}
 
 /**
  * One cell, safe to open in a spreadsheet. A cell starting with `=`, `+`, `-` or `@` (or a tab or
@@ -39,7 +35,7 @@ export function formatDateTime(at: number): string {
   );
 }
 
-/** "osoba: 2, PESEL: 1": an entry's types by their Polish names, most values first. */
+/** "osoba: 2, PESEL: 1": an entry's types by their names in the interface language, most values first. */
 export function describeCategories(categories: Readonly<Record<string, number>>): string {
   return Object.entries(categories)
     .sort(([a, x], [b, y]) => y - x || a.localeCompare(b))
@@ -50,7 +46,7 @@ export function describeCategories(categories: Readonly<Record<string, number>>)
 /** The log, oldest first as stored, with a header row; lines end with CRLF as RFC 4180 has it. */
 export function toCsv(log: readonly LogEntry[]): string {
   const rows = [
-    CSV_HEADER.map(csvCell),
+    csvHeader().map(csvCell),
     ...log.map((entry) =>
       [
         formatDateTime(entry.at),

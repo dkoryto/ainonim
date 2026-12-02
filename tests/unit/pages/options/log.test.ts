@@ -9,6 +9,7 @@ import {
   csvFileName,
   mountLog,
 } from '~/lib/pages/options/log';
+import { setLocale } from '~/lib/i18n';
 
 function entry(index: number, overrides: Partial<LogEntry> = {}): LogEntry {
   return {
@@ -236,5 +237,23 @@ describe('the "Dziennik" tab in the browser', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe('the "Dziennik" tab in English', () => {
+  it('names its parts in English and exports an English CSV', async () => {
+    setLocale('en');
+    const { panel, deps } = await mount([entry(0)]);
+
+    expect(panel.querySelector('h2')?.textContent).toBe('Masking log');
+    expect(panel.querySelector('.log-recent h3')?.textContent).toBe('Latest maskings');
+    byText(panel, 'Export CSV').click();
+    expect(deps.download).toHaveBeenCalledExactlyOnceWith(
+      'ainonim-log-2026-11-21.csv',
+      expect.stringContaining('date;site;how;'),
+    );
+    expect(byText(panel, 'PDF report').title).toBe(
+      'Opens a printable report; in the print dialog choose “Save as PDF”.',
+    );
   });
 });

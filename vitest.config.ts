@@ -5,6 +5,7 @@ export default defineConfig({
   plugins: [WxtVitest()],
   test: {
     include: ['tests/unit/**/*.test.ts'],
+    setupFiles: ['tests/unit/setup.ts'],
     coverage: {
       provider: 'v8',
       // Only lib/ is measured. entrypoints/ is left out on purpose: it is thin wiring that hands

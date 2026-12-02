@@ -20,14 +20,23 @@ export interface LaunchOptions {
   args?: string[];
   /** Unpacked extension to load; the e2e build when empty. */
   extensionPath?: string;
+  /**
+   * Chromium's UI language, which AInonim follows on its default language setting. Polish by
+   * default, as the tests check the Polish texts.
+   */
+  uiLanguage?: string;
 }
 
 export async function launchWithExtension(options: LaunchOptions = {}): Promise<BrowserContext> {
   const extension = options.extensionPath ?? EXTENSION_PATH;
   // The "chromium" channel runs the new headless mode, which supports extensions.
+  const uiLanguage = options.uiLanguage ?? 'pl';
   return chromium.launchPersistentContext(options.userDataDir ?? '', {
     channel: 'chromium',
+    // --lang sets the UI language on macOS and Windows; on Linux Chromium reads LANGUAGE instead.
+    env: { ...process.env, LANGUAGE: uiLanguage },
     args: [
+      `--lang=${uiLanguage}`,
       `--disable-extensions-except=${extension}`,
       `--load-extension=${extension}`,
       // No DNS except the local test server: a CDN fetch anywhere in the pipeline would fail.

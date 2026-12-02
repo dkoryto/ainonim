@@ -7,6 +7,7 @@
 // (lib/settings/detection.ts), matches per text, and no nested unbounded quantifiers, the usual cause
 // of catastrophic backtracking.
 
+import { t } from '~/lib/i18n';
 import { findTokens } from './tokens';
 
 /**
@@ -27,13 +28,19 @@ export interface TextRange {
   end: number;
 }
 
-/** Why an entry is ignored, as the options page says it. */
+/** Why an entry is ignored, as the options page says it (in the interface language). */
 export type CustomWordProblem = 'invalid' | 'slow' | 'empty';
 
 export const PROBLEM_TEXT: Readonly<Record<CustomWordProblem, string>> = {
-  invalid: 'Nieprawidłowe wyrażenie regularne',
-  slow: 'Wzorzec może działać zbyt wolno (zagnieżdżone powtórzenia)',
-  empty: 'Wzorzec pasuje do pustego tekstu',
+  get invalid() {
+    return t().detection.problems.invalid;
+  },
+  get slow() {
+    return t().detection.problems.slow;
+  },
+  get empty() {
+    return t().detection.problems.empty;
+  },
 };
 
 export type CheckedWord = { ok: true; pattern: RegExp } | { ok: false; problem: CustomWordProblem };

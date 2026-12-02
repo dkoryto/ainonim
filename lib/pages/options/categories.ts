@@ -13,15 +13,18 @@ import {
   setCategoryMode,
   setDisabledCategories,
 } from '~/lib/settings';
+import { type Catalog, t } from '~/lib/i18n';
 import { CUSTOM_ENTITY_TYPE, ENGINE_ENTITY_TYPES, labelFor } from '~/lib/shared/labels';
 import { button } from '~/lib/pages/controls';
 import { heading, make } from './dom';
 
-/** The groups of the tab; a type missing here (a newer polanon's) lands in "Inne". */
-export const CATEGORY_GROUPS: readonly { title: string; types: readonly string[] }[] = [
-  { title: 'Osoby i firmy', types: ['PERSON', 'ORG'] },
+type GroupId = keyof Catalog['detection']['groups'];
+
+/** The groups of the tab; a type missing here (a newer polanon's) lands in "other". */
+export const CATEGORY_GROUPS: readonly { id: GroupId; types: readonly string[] }[] = [
+  { id: 'people', types: ['PERSON', 'ORG'] },
   {
-    title: 'Identyfikatory',
+    id: 'ids',
     types: [
       'PESEL',
       'NIP',
@@ -36,12 +39,12 @@ export const CATEGORY_GROUPS: readonly { title: string; types: readonly string[]
       'VIN',
     ],
   },
-  { title: 'Kontakt', types: ['EMAIL', 'PHONE', 'LINK'] },
-  { title: 'Adresy i miejsca', types: ['ADDRESS', 'POSTAL_CODE', 'LOCATION'] },
-  { title: 'Finanse', types: ['IBAN', 'BANK_ACCOUNT', 'CREDIT_CARD'] },
-  { title: 'Daty', types: ['DATE', 'BIRTH_DATE'] },
-  { title: 'Techniczne', types: ['IP_ADDRESS', 'MAC_ADDRESS', 'SECRET'] },
-  { title: 'Inne', types: ['OTHER'] },
+  { id: 'contact', types: ['EMAIL', 'PHONE', 'LINK'] },
+  { id: 'places', types: ['ADDRESS', 'POSTAL_CODE', 'LOCATION'] },
+  { id: 'finance', types: ['IBAN', 'BANK_ACCOUNT', 'CREDIT_CARD'] },
+  { id: 'dates', types: ['DATE', 'BIRTH_DATE'] },
+  { id: 'technical', types: ['IP_ADDRESS', 'MAC_ADDRESS', 'SECRET'] },
+  { id: 'other', types: ['OTHER'] },
 ];
 
 /** The groups as shown: only known types, and every known type in one of them. */
@@ -49,20 +52,23 @@ export function categoryGroups(): { title: string; types: string[] }[] {
   const grouped = new Set(CATEGORY_GROUPS.flatMap((group) => group.types));
   const rest = ENGINE_ENTITY_TYPES.filter((entityType) => !grouped.has(entityType));
   return CATEGORY_GROUPS.map((group) => ({
-    title: group.title,
+    title: t().detection.groups[group.id],
     types: [
       ...group.types.filter((entityType) => ENGINE_ENTITY_TYPES.includes(entityType)),
-      ...(group.title === 'Inne' ? rest : []),
+      ...(group.id === 'other' ? rest : []),
     ],
   })).filter((group) => group.types.length > 0);
 }
 
 const capitalised = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
 
-const MODE_LABELS: Readonly<Record<CategoryMode, { text: string; title: string }>> = {
-  token: { text: 'znacznik', title: 'Zamieniaj na znacznik, np. <OSOBA_1>' },
-  general: { text: 'ogólnie', title: 'Zamieniaj na ogólny opis, np. [osoba]' },
-};
+function modeLabels(): Readonly<Record<CategoryMode, { text: string; title: string }>> {
+  const { modes } = t().detection;
+  return {
+    token: { text: modes.token, title: modes.tokenHint },
+    general: { text: modes.general, title: modes.generalHint },
+  };
+}
 
 /** The "znacznik | ogólnie" switch of one type. */
 interface ModeSwitch {
@@ -80,13 +86,14 @@ function modeSwitch(
 ): ModeSwitch {
   const group = make(doc, 'span', 'mode-switch');
   group.setAttribute('role', 'group');
-  group.setAttribute('aria-label', `${name}: domyślnie zamieniaj na`);
+  group.setAttribute('aria-label', t().detection.modes.switchLabel(name));
   group.dataset.type = entityType;
-  const buttons = (Object.keys(MODE_LABELS) as CategoryMode[]).map((mode) => {
-    const button = make(doc, 'button', undefined, MODE_LABELS[mode].text);
+  const labels = modeLabels();
+  const buttons = (Object.keys(labels) as CategoryMode[]).map((mode) => {
+    const button = make(doc, 'button', undefined, labels[mode].text);
     button.type = 'button';
     button.value = mode;
-    button.title = MODE_LABELS[mode].title;
+    button.title = labels[mode].title;
     button.addEventListener('click', () => {
       onPick(mode);
     });
@@ -127,16 +134,20 @@ function categoryFieldsets(
   // The user's own words cannot be switched off here (the "Własne słowa" tab lists them), but
   // they have a default like any category.
   const custom = make(doc, 'fieldset', 'categories');
-  custom.append(make(doc, 'legend', undefined, 'Własne słowa'), row(CUSTOM_ENTITY_TYPE));
+  custom.append(
+    make(doc, 'legend', undefined, t().detection.categories.ownWords),
+    row(CUSTOM_ENTITY_TYPE),
+  );
   return { groups, custom };
 }
 
 /** "Zaznacz wszystkie" and "Odznacz wszystkie". */
 function selectButtons(doc: Document, setAll: (checked: boolean) => void): HTMLElement {
   const actions = make(doc, 'div', 'actions');
+  const { selectAll, deselectAll } = t().detection.categories;
   for (const [text, checked] of [
-    ['Zaznacz wszystkie', true],
-    ['Odznacz wszystkie', false],
+    [selectAll, true],
+    [deselectAll, false],
   ] as const) {
     const element = button(doc, text);
     element.addEventListener('click', () => {
@@ -148,25 +159,9 @@ function selectButtons(doc: Document, setAll: (checked: boolean) => void): HTMLE
 }
 
 function introduction(doc: Document): HTMLElement[] {
-  return [
-    ...heading(
-      doc,
-      'Kategorie',
-      'Rodzaje danych, których szuka AInonim. Odznaczonych nie pokazuje w panelu, nie podświetla ' +
-        'i nie maskuje. Własne słowa działają niezależnie od tych ustawień.',
-    ),
-    make(
-      doc,
-      'p',
-      'hint',
-      'Obok każdej kategorii wybierasz, na co domyślnie zamieniać jej dane: „znacznik” (np. ' +
-        '<OSOBA_1>, odpowiedź czatu da się odtworzyć) albo „ogólnie” (np. [osoba]). Od tego ' +
-        'zaczyna przełącznik w panelu przy polu i tak maskuje maskowanie automatyczne.',
-    ),
-  ];
+  const { title, hint, modeHint } = t().detection.categories;
+  return [...heading(doc, title, hint), make(doc, 'p', 'hint', modeHint)];
 }
-
-const SAVE_ERROR = 'Nie udało się zapisać ustawień kategorii.';
 
 export async function mountCategories(panel: HTMLElement): Promise<void> {
   const doc = panel.ownerDocument;
@@ -187,7 +182,7 @@ export async function mountCategories(panel: HTMLElement): Promise<void> {
     else next.set(entityType, mode);
     showModes(next);
     setCategoryMode(entityType, mode).catch(async () => {
-      status.textContent = SAVE_ERROR;
+      status.textContent = t().detection.categories.saveError;
       showModes(await getCategoryModes().catch(() => new Map<string, CategoryMode>()));
     });
   };
@@ -217,7 +212,7 @@ export async function mountCategories(panel: HTMLElement): Promise<void> {
     try {
       await setDisabledCategories(disabled);
     } catch {
-      status.textContent = SAVE_ERROR;
+      status.textContent = t().detection.categories.saveError;
       show(await getDisabledCategories().catch(() => []));
     }
   };

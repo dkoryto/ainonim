@@ -9,6 +9,7 @@ import {
   getDisabledCategories,
   setDisabledCategories,
 } from '~/lib/settings';
+import { setLocale } from '~/lib/i18n';
 import { categoryGroups, mountCategories } from '~/lib/pages/options/categories';
 import { CUSTOM_ENTITY_TYPE, ENGINE_ENTITY_TYPES } from '~/lib/shared/labels';
 
@@ -183,5 +184,27 @@ describe('when saving fails', () => {
 
     expect(status()).toBe('Nie udało się zapisać ustawień kategorii.');
     expect(general.getAttribute('aria-pressed')).toBe('false');
+  });
+});
+
+describe('mountCategories in English', () => {
+  it('names the groups, types and mode switch in English', async () => {
+    setLocale('en');
+    await mountCategories(panel);
+
+    expect(panel.querySelector('h2')?.textContent).toBe('Categories');
+    expect(boxes(panel).find((box) => box.value === 'PERSON')?.parentElement?.textContent).toBe(
+      'Person',
+    );
+    const legends = [...panel.querySelectorAll('legend')].map((legend) => legend.textContent);
+    expect(legends).toContain('People and companies');
+    expect(legends.at(-1)).toBe('Own words');
+    const person = panel.querySelector('.mode-switch[data-type="PERSON"]');
+    expect(person?.getAttribute('aria-label')).toBe('Person: replace by default with');
+    expect([...(person?.querySelectorAll('button') ?? [])].map((b) => b.textContent)).toEqual([
+      'token',
+      'general',
+    ]);
+    expect(buttonNamed(panel, 'Select all')).toBeDefined();
   });
 });

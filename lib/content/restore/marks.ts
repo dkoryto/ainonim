@@ -6,6 +6,7 @@
 // native `title` of the element holding the text, which browsers show on hover and expose to
 // assistive technology as the element's description.
 
+import { t } from '~/lib/i18n';
 import { adoptStyle, highlightRegistry } from '~/lib/content/ui/highlight';
 
 export const RESTORED_HIGHLIGHT = 'ainonim-restored';
@@ -36,7 +37,8 @@ export function restoredTitle(
   values: readonly RestoredValue[],
   peek = false,
 ): string {
-  const how = kind === 'sent' ? 'wysłano jako' : 'model napisał';
+  const texts = t().content.restore;
+  const how = kind === 'sent' ? texts.sentAs : texts.modelWrote;
   const lines = new Map<string, string>();
   for (const { token, value } of values) {
     lines.set(token, peek ? `${token} = ${value}` : `${value} – ${how} ${token}`);

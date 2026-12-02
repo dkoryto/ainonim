@@ -1,5 +1,6 @@
 // The popup: what AInonim does on the active tab, and the settings that apply to every site.
 import { browser } from 'wxt/browser';
+import { t } from '~/lib/i18n';
 import { type ManageClient, manageClient } from './manage-client';
 import { copyToClipboard, createSupportLinks } from './support';
 import {
@@ -89,7 +90,7 @@ function initAccess(doc: Document, url: string, hostname: string): void {
     allow.disabled = true;
     addAllowedSite(hostname).catch((error: unknown) => {
       console.error('AInonim: adding the site to the list failed', error);
-      text.textContent = 'Nie udało się dodać strony do listy.';
+      text.textContent = t().popup.allowSiteFailed;
       allow.disabled = false;
     });
   });

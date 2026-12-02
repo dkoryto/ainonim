@@ -12,6 +12,7 @@ import {
   setSiteScope,
 } from '~/lib/settings';
 import { adapters } from '~/lib/sites';
+import { setLocale } from '~/lib/i18n';
 import { chatName, mountSites } from '~/lib/pages/options/sites';
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -225,5 +226,28 @@ describe('mountSites when the setting cannot be saved', () => {
     expect(scopeRadio('all').checked).toBe(true);
     expect(names(section('allowed'))).toEqual([]);
     expect(names(section('blocked'))).toEqual([]);
+  });
+});
+
+describe('sites tab in English', () => {
+  it('draws the tab and its messages in English', async () => {
+    setLocale('en');
+    await setSiteScope('list');
+    await mountSites(panel);
+    expect(panel.querySelector('h2')?.textContent).toBe('Sites');
+    expect(panel.querySelector('legend')?.textContent).toBe('Where AInonim works');
+    const allowed = section('allowed');
+    expect(allowed.querySelector('.sites-empty')?.textContent).toBe(
+      'The list is empty – AInonim does not work on any site now.',
+    );
+    await submit(allowed, 'not a site');
+    expect(allowed.querySelector('.status')?.textContent).toBe(
+      'This is not a valid site address, e.g. example.com or *.example.com.',
+    );
+    await submit(allowed, 'example.com');
+    await flush();
+    expect(allowed.querySelector('.site-remove')?.getAttribute('aria-label')).toBe(
+      'Remove example.com',
+    );
   });
 });

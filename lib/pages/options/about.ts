@@ -1,6 +1,7 @@
 // Tab "O autorze": who makes AInonim and which version this is.
 import { browser } from 'wxt/browser';
 import { copyToClipboard, createSupportLinks } from '~/lib/pages/support';
+import { t } from '~/lib/i18n';
 import { heading, make } from './dom';
 
 export const AUTHOR = 'Dariusz Koryto';
@@ -15,17 +16,11 @@ export function mountAbout(panel: HTMLElement): void {
   const doc = panel.ownerDocument;
   const version = browser.runtime.getManifest().version;
   const details = make(doc, 'dl', 'about');
-  details.append(...row(doc, 'Autor', AUTHOR), ...row(doc, 'Wersja', version));
+  const text = t().options.about;
+  details.append(...row(doc, text.author, AUTHOR), ...row(doc, text.version, version));
   panel.replaceChildren(
-    ...heading(doc, 'O autorze'),
-    make(
-      doc,
-      'p',
-      undefined,
-      'AInonim wykrywa i maskuje polskie dane osobowe, zanim trafią do czatu AI. Całe ' +
-        'wykrywanie działa lokalnie w przeglądarce: wtyczka nie wysyła tekstu, nie zbiera ' +
-        'statystyk i nie łączy się z żadnym serwerem.',
-    ),
+    ...heading(doc, text.title),
+    make(doc, 'p', undefined, text.text),
     details,
     createSupportLinks(doc, { extensionId: browser.runtime.id, copy: copyToClipboard }),
   );

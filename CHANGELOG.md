@@ -5,6 +5,15 @@ wersje: [SemVer](https://semver.org/lang/pl/).
 
 ## [Unreleased]
 
+### Dodane
+
+- Angielska wersja interfejsu: okienko, ustawienia, panel przy polu, podpowiedzi w czacie, dziennik
+  i raport. Domyślnie AInonim mówi językiem przeglądarki (polski dla polskiego Chrome, angielski
+  dla pozostałych); w zakładce „Ogólne” można wybrać język na stałe. Opis rozszerzenia w Chrome i
+  w sklepie też jest w obu językach.
+- W wersji angielskiej uogólnienia wpisywane do tekstu są po angielsku (np. `[person]`, `[date]`),
+  a eksport dziennika CSV ma angielskie nagłówki. Znaczniki (`<OSOBA_1>`) się nie zmieniają.
+
 ## [0.5.3] - 2026-12-01
 
 ### Poprawione

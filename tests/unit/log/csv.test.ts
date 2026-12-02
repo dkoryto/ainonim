@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { CSV_HEADER, csvCell, describeCategories, toCsv } from '~/lib/log/csv';
+import { setLocale } from '~/lib/i18n';
+import { csvCell, csvHeader, describeCategories, toCsv } from '~/lib/log/csv';
 import { type LogEntry } from '~/lib/shared/log-entries';
 
 function entry(at: number, overrides: Partial<LogEntry> = {}): LogEntry {
@@ -41,7 +42,7 @@ describe('toCsv', () => {
 
     expect(csv.startsWith('﻿')).toBe(true);
     expect(csv.slice(1).split('\r\n')).toEqual([
-      CSV_HEADER.join(';'),
+      'data;strona;sposób;zamaskowane;uogólnione;razem;kategorie',
       '2026-11-21 09:05:07;chatgpt.com;automatycznie;2;1;3;PESEL: 2, osoba: 1',
       '',
     ]);
@@ -57,5 +58,27 @@ describe('toCsv', () => {
     expect(describeCategories({ EMAIL: 1, PERSON: 3, CUSTOM_X: 1 })).toBe(
       'osoba: 3, CUSTOM_X: 1, e-mail: 1',
     );
+  });
+});
+
+describe('toCsv in English', () => {
+  it('writes the header, source and categories in the interface language', () => {
+    setLocale('en');
+    const at = new Date(2026, 10, 21, 9, 5, 7).getTime();
+    const csv = toCsv([entry(at, { source: 'manual', categories: { PERSON: 1, PL_ID: 1 } })]);
+
+    expect(csvHeader()).toEqual([
+      'date',
+      'site',
+      'how',
+      'masked',
+      'generalised',
+      'total',
+      'categories',
+    ]);
+    expect(csv.slice(1).split('\r\n').slice(0, 2)).toEqual([
+      'date;site;how;masked;generalised;total;categories',
+      '2026-11-21 09:05:07;chatgpt.com;manual;1;0;1;person: 1, ID card: 1',
+    ]);
   });
 });

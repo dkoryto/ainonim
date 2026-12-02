@@ -10,10 +10,14 @@ import {
   SOURCE_LABELS,
 } from '~/lib/shared/log-entries';
 import { labelFor } from '~/lib/shared/labels';
+import { locale, t } from '~/lib/i18n';
 import { make } from '~/lib/pages/options/dom';
 
-const number = new Intl.NumberFormat('pl-PL');
-export const formatCount = (n: number): string => number.format(n);
+const NUMBER_FORMATS = {
+  pl: new Intl.NumberFormat('pl-PL'),
+  en: new Intl.NumberFormat('en-GB'),
+};
+export const formatCount = (n: number): string => NUMBER_FORMATS[locale()].format(n);
 
 function stat(doc: Document, term: string, value: string, detail: string): HTMLElement {
   const box = make(doc, 'div', 'stat');
@@ -25,6 +29,7 @@ function stat(doc: Document, term: string, value: string, detail: string): HTMLE
 
 /** The headline figures: maskings (by source), values (tokens / generalised), sites, period. */
 export function summaryStats(doc: Document, summary: LogSummary): HTMLElement {
+  const texts = t().pages.log;
   const stats = make(doc, 'dl', 'log-stats');
   const period =
     summary.first === null || summary.last === null
@@ -33,17 +38,17 @@ export function summaryStats(doc: Document, summary: LogSummary): HTMLElement {
   stats.append(
     stat(
       doc,
-      'Maskowania',
+      texts.maskings,
       formatCount(summary.maskings),
-      `ręcznie ${formatCount(summary.bySource.manual)}, automatycznie ${formatCount(summary.bySource.auto)}`,
+      texts.bySource(formatCount(summary.bySource.manual), formatCount(summary.bySource.auto)),
     ),
     stat(
       doc,
-      'Zamaskowane dane',
+      texts.values,
       formatCount(summary.values),
-      `znaczniki ${formatCount(summary.masked)}, ogólnie ${formatCount(summary.generalised)}`,
+      texts.byKind(formatCount(summary.masked), formatCount(summary.generalised)),
     ),
-    stat(doc, 'Strony', formatCount(summary.sites.length), period),
+    stat(doc, texts.sites, formatCount(summary.sites.length), period),
   );
   return stats;
 }
@@ -59,7 +64,7 @@ export function rankList(
   const section = make(doc, 'section', 'rank-section');
   section.append(make(doc, 'h3', undefined, title));
   if (rows.length === 0) {
-    section.append(make(doc, 'p', 'log-note', 'Brak danych.'));
+    section.append(make(doc, 'p', 'log-note', t().pages.log.noData));
     return section;
   }
   const list = make(doc, 'ol', 'rank');
@@ -82,12 +87,13 @@ export function entriesTable(doc: Document, entries: readonly LogEntry[]): HTMLT
   const table = make(doc, 'table', 'log-table');
   const head = make(doc, 'thead');
   const headRow = make(doc, 'tr');
+  const columns = t().pages.log.columns;
   for (const [text, numeric] of [
-    ['Data', false],
-    ['Strona', false],
-    ['Sposób', false],
-    ['Dane', true],
-    ['Kategorie', false],
+    [columns.date, false],
+    [columns.site, false],
+    [columns.source, false],
+    [columns.values, true],
+    [columns.categories, false],
   ] as const) {
     const th = make(doc, 'th', numeric ? 'num' : undefined, text);
     th.scope = 'col';
@@ -99,7 +105,8 @@ export function entriesTable(doc: Document, entries: readonly LogEntry[]): HTMLT
     const row = make(doc, 'tr');
     const total = entry.masked + entry.generalised;
     const values = make(doc, 'td', 'num', formatCount(total));
-    if (entry.generalised > 0) values.title = `ogólnie: ${formatCount(entry.generalised)}`;
+    if (entry.generalised > 0)
+      values.title = t().pages.log.generalisedHint(formatCount(entry.generalised));
     row.append(
       make(doc, 'td', undefined, formatDateTime(entry.at)),
       make(doc, 'td', undefined, entry.host),
