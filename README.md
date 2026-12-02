@@ -315,6 +315,7 @@ workflow” buduje paczkę z dowolnej gałęzi jako artefakt, bez wydania.
 - [docs/privacy-policy.md](docs/privacy-policy.md) – polityka prywatności (PL i EN)
 - [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) – model zagrożeń
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) – struktura kodu i granice między modułami
+- [docs/ROADMAP.md](docs/ROADMAP.md) – plan rozwoju i kamienie milowe
 - [docs/store-listing.md](docs/store-listing.md) – opis i formularze Chrome Web Store
 - [docs/chrome-web-store.md](docs/chrome-web-store.md) – automatyczne wysyłanie do Chrome Web Store
 - [docs/release.md](docs/release.md) – lista kontrolna wydania
