@@ -36,7 +36,7 @@ export default area(
       chat: 'Działa na tej stronie.',
       listed: 'Działa na tej stronie (jest na liście stron).',
       blocked: 'Wyłączone na tej stronie.',
-      'not-chat': 'Wyłączone: w ustawieniach wybrano „Tylko czaty AI”.',
+      'not-chat': 'Wyłączone: w ustawieniach wybrano „Tylko w czatach AI”.',
       'not-listed': 'Wyłączone: tej strony nie ma na liście wybranych stron.',
     },
   },

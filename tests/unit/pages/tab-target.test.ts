@@ -41,7 +41,7 @@ describe('accessText', () => {
       'Działa na tej stronie (jest na liście stron).',
     );
     expect(accessText({ level: 'off', reason: 'blocked' })).toBe('Wyłączone na tej stronie.');
-    expect(accessText({ level: 'off', reason: 'not-chat' })).toContain('Tylko czaty AI');
+    expect(accessText({ level: 'off', reason: 'not-chat' })).toContain('Tylko w czatach AI');
     expect(accessText({ level: 'off', reason: 'not-listed' })).toContain('nie ma na liście');
   });
 });

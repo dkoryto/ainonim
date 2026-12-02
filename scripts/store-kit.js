@@ -22,14 +22,28 @@ export const PANEL_ACTIONS = 44;
 const PANEL_ROW = 30;
 const PANEL_CLOSE_CENTER = 1 + 8 + 14;
 
-/** A persistent context with only AInonim loaded; returns it with the extension's worker and id. */
-export async function launch({ viewport, deviceScaleFactor }) {
+/** The chat page's own texts in English, for screenshots of the English interface. */
+const PAGE_ENGLISH = [
+  ['<html lang="pl">', '<html lang="en">'],
+  ['<title>Czat</title>', '<title>Chat</title>'],
+  ['<header>Czat AI</header>', '<header>AI Chat</header>'],
+  ['aria-label="Wiadomość"', 'aria-label="Message"'],
+  ['aria-placeholder="Napisz wiadomość"', 'aria-placeholder="Write a message"'],
+  ['data-testid="send-button">Wyślij<', 'data-testid="send-button">Send<'],
+];
+
+/**
+ * A persistent context with only AInonim loaded; returns it with the extension's worker and id.
+ * `language` is AInonim's language setting and the chat page's language: the test Chromium's own
+ * UI language is always English, so the setting is written instead of relying on it.
+ */
+export async function launch({ viewport, deviceScaleFactor, language = 'pl' }) {
   const context = await chromium.launchPersistentContext('', {
     channel: 'chromium',
     viewport,
     deviceScaleFactor,
     colorScheme: 'light',
-    locale: 'pl-PL',
+    locale: language === 'en' ? 'en-GB' : 'pl-PL',
     args: [
       `--disable-extensions-except=${EXTENSION_PATH}`,
       `--load-extension=${EXTENSION_PATH}`,
@@ -42,11 +56,17 @@ export async function launch({ viewport, deviceScaleFactor }) {
     async (route) => {
       const file = PAGE_FILES.get(new URL(route.request().url()).hostname);
       if (!file || route.request().resourceType() !== 'document') return route.abort();
-      const body = await readFile(resolve(PAGES, file), 'utf8');
+      let body = await readFile(resolve(PAGES, file), 'utf8');
+      if (language === 'en') {
+        for (const [polish, english] of PAGE_ENGLISH) body = body.replace(polish, english);
+      }
       return route.fulfill({ contentType: 'text/html; charset=utf-8', body });
     },
   );
   const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent('serviceworker'));
+  await worker.evaluate(async (value) => {
+    await globalThis.chrome.storage.sync.set({ language: value });
+  }, language);
   return { context, worker, extensionId: new URL(worker.url()).host };
 }
 

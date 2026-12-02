@@ -134,6 +134,11 @@ popup otwarty ze skryptu nie dostaje `activeTab`. Na zrzutach nie ma paska przeg
 rozszerzeń, kont ani kursora tekstowego. Wszystkie dane są fikcyjne (Jan Kowalski, PESEL
 50810112354, adresy w `example.pl`).
 
+Do angielskiej wersji opisu w sklepie: `npm run screenshots -- --lang=en` robi te same ujęcia z
+angielskim interfejsem (i angielskimi wiadomościami wokół tych samych polskich danych) w
+`assets/store/en/` i `assets/store/en/hires/`. Skrypt ustawia język w ustawieniach AInonim, bo
+Chromium do testów zawsze ma angielski język interfejsu.
+
 1. `screenshot-1-panel.png`: wiadomość w czacie z „Jan Kowalski”, PESEL i IBAN-em, zaznaczone
    wartości, ikona z liczbą 3 i otwarty panel z trzema wartościami, przełącznikami „znacznik |
    ogólnie” i przyciskiem „Zamaskuj zaznaczone (3)”.
@@ -296,7 +301,8 @@ Privacy policy URL: <https://dkoryto.github.io/ainonim/privacy/>.
 
 ### Screenshot captions
 
-In the order of the files in `assets/store/` (the Polish captions above, translated):
+For the English screenshots in `assets/store/en/`, in the order of the files (the Polish captions
+above, translated):
 
 1. `screenshot-1-panel.png`: "See personal data before you send it"
 2. `screenshot-2-restored.png`: "The model sees tokens, you see the originals"
