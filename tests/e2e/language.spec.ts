@@ -1,9 +1,9 @@
-// The interface language with the real extension: English for a non-Polish Chrome, and the
-// language setting in the options page overriding the browser.
+// The interface language with the real extension: English for a non-Polish Chrome (the test
+// browser's UI language is English), and the language setting in the options page.
 import { expect, launchWithExtension, serviceWorker, test } from './fixtures';
 
 test('an English Chrome gets the English popup with the modes still in one row', async () => {
-  const context = await launchWithExtension({ uiLanguage: 'en-US' });
+  const context = await launchWithExtension({ language: 'auto' });
   try {
     const worker = await serviceWorker(context);
     const page = await context.newPage();

@@ -21,22 +21,19 @@ export interface LaunchOptions {
   /** Unpacked extension to load; the e2e build when empty. */
   extensionPath?: string;
   /**
-   * Chromium's UI language, which AInonim follows on its default language setting. Polish by
-   * default, as the tests check the Polish texts.
+   * The language setting AInonim starts with. Polish by default, as the tests check the Polish
+   * texts; `auto` leaves the setting unset, so AInonim follows Chromium's UI language (English in
+   * the test browser, which ignores --lang).
    */
-  uiLanguage?: string;
+  language?: 'pl' | 'en' | 'auto';
 }
 
 export async function launchWithExtension(options: LaunchOptions = {}): Promise<BrowserContext> {
   const extension = options.extensionPath ?? EXTENSION_PATH;
   // The "chromium" channel runs the new headless mode, which supports extensions.
-  const uiLanguage = options.uiLanguage ?? 'pl';
-  return chromium.launchPersistentContext(options.userDataDir ?? '', {
+  const context = await chromium.launchPersistentContext(options.userDataDir ?? '', {
     channel: 'chromium',
-    // --lang sets the UI language on macOS and Windows; on Linux Chromium reads LANGUAGE instead.
-    env: { ...process.env, LANGUAGE: uiLanguage },
     args: [
-      `--lang=${uiLanguage}`,
       `--disable-extensions-except=${extension}`,
       `--load-extension=${extension}`,
       // No DNS except the local test server: a CDN fetch anywhere in the pipeline would fail.
@@ -44,6 +41,21 @@ export async function launchWithExtension(options: LaunchOptions = {}): Promise<
       ...(options.args ?? []),
     ],
   });
+  const language = options.language ?? 'pl';
+  if (language !== 'auto') {
+    const worker = await serviceWorker(context);
+    await worker.evaluate(
+      (value) =>
+        (globalThis as unknown as SyncStorage).chrome.storage.sync.set({ language: value }),
+      language,
+    );
+  }
+  return context;
+}
+
+/** The part of chrome.* that launchWithExtension calls inside the service worker. */
+interface SyncStorage {
+  chrome: { storage: { sync: { set: (items: Record<string, unknown>) => Promise<void> } } };
 }
 
 type PageRequest =
