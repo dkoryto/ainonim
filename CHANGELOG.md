@@ -5,6 +5,11 @@ wersje: [SemVer](https://semver.org/lang/pl/).
 
 ## [Unreleased]
 
+### Zmienione
+
+- Narzędzia: typy sprawdza TypeScript 7 (natywny kompilator, kilka razy szybszy); ESLint dalej
+  korzysta z TypeScript 6, bo typescript-eslint nie obsługuje jeszcze wersji 7.
+
 ## [0.7.0] - 2026-12-02
 
 ### Zmienione
