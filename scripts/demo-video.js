@@ -21,27 +21,102 @@ import {
   waitForPanelRows,
 } from './store-kit.js';
 
-const OUT = resolve(ROOT, 'assets/store/demo.mp4');
+// `npm run video` records the Polish video; `npm run video -- --lang=en` the English one, in
+// assets/store/en/ (the English interface, with English messages around the same Polish data).
+const LANGUAGE = process.argv.includes('--lang=en') ? 'en' : 'pl';
+const OUT = resolve(ROOT, LANGUAGE === 'en' ? 'assets/store/en/demo.mp4' : 'assets/store/demo.mp4');
 // 960×540 CSS pixels at 2× gives 1080p with the panel large enough to read on a phone.
 const VIEWPORT = { width: 960, height: 540 };
 const SCALE = 2;
 const FPS = 60;
 
-const FIRST_MESSAGE =
-  'Napisz krótką odpowiedź do klienta: Jan Kowalski, PESEL 50810112354, prosi o zwrot ' +
-  'pieniędzy na konto PL61109010140000071219812874.';
-const FIRST_ANSWER = [
-  'Dzień dobry, <OSOBA_1:wołacz>,',
-  'dziękujemy za zgłoszenie. Zwrot pieniędzy trafi na rachunek <IBAN_1> w ciągu 14 dni.',
-  'Pozdrawiamy, Dział Obsługi Klienta',
-];
-const SECOND_MESSAGE =
-  'Umów spotkanie z Anną Nowak, telefon 601 234 567, e-mail anna.nowak@example.pl.';
-const SECOND_ANSWER = [
-  'Jasne. Oto wiadomość do wysłania na <EMAIL_1>:',
-  'Dzień dobry, <OSOBA_1:wołacz>, proponuję spotkanie w czwartek o 10:00. ' +
-    'W razie zmian proszę o telefon pod numer <TELEFON_1>.',
-];
+const TEXTS = {
+  pl: {
+    firstMessage:
+      'Napisz krótką odpowiedź do klienta: Jan Kowalski, PESEL 50810112354, prosi o zwrot ' +
+      'pieniędzy na konto PL61109010140000071219812874.',
+    firstAnswer: [
+      'Dzień dobry, <OSOBA_1:wołacz>,',
+      'dziękujemy za zgłoszenie. Zwrot pieniędzy trafi na rachunek <IBAN_1> w ciągu 14 dni.',
+      'Pozdrawiamy, Dział Obsługi Klienta',
+    ],
+    // The restored name in the first answer, pointed at in scene 6 (here in the vocative).
+    restoredName: 'Janie Kowalski',
+    secondMessage:
+      'Umów spotkanie z Anną Nowak, telefon 601 234 567, e-mail anna.nowak@example.pl.',
+    secondAnswer: [
+      'Jasne. Oto wiadomość do wysłania na <EMAIL_1>:',
+      'Dzień dobry, <OSOBA_1:wołacz>, proponuję spotkanie w czwartek o 10:00. ' +
+        'W razie zmian proszę o telefon pod numer <TELEFON_1>.',
+    ],
+    composer: 'Wiadomość',
+    send: 'Wyślij',
+    autoOption: 'Automatycznie przy wysyłce',
+    titleCard: ['Chroni dane osobowe w czatach AI', 'Rozszerzenie do Chrome'],
+    typing: 'Piszesz wiadomość z danymi osobowymi',
+    detected: [
+      'AInonim od razu je wykrywa',
+      'Lokalnie, w przeglądarce – tekst nigdzie nie wychodzi',
+    ],
+    panel: ['W panelu widzisz, co znalazł', 'I wybierasz: znacznik albo opis ogólny'],
+    masking: 'Jedno kliknięcie zamienia dane na znaczniki',
+    sending: [
+      'Wysyłasz – model dostaje tylko znaczniki',
+      'A na Twoim ekranie AInonim pokazuje oryginały',
+    ],
+    restored: [
+      'A Ty widzisz prawdziwe dane',
+      'Nawet w odmianie: <OSOBA_1:wołacz> → „Janie Kowalski”',
+    ],
+    autoIntro: 'Możesz też maskować automatycznie',
+    autoPath: 'Ustawienia → Maskowanie → Automatycznie przy wysyłce',
+    enter: 'Teraz wystarczy nacisnąć Enter',
+    autoDone: 'Dane zamaskowane przy wysyłce – bez klikania',
+    endCard: [
+      'Twoje dane zostają u Ciebie',
+      'ChatGPT · Claude · Gemini · Grok · Perplexity i inne czaty AI',
+    ],
+  },
+  en: {
+    firstMessage:
+      'Write a short reply to our client Jan Kowalski, PESEL 50810112354, who asks for a ' +
+      'refund to account PL61109010140000071219812874.',
+    firstAnswer: [
+      'Dear <OSOBA_1>,',
+      'thank you for your message. The refund will reach account <IBAN_1> within 14 days.',
+      'Kind regards, Customer Service',
+    ],
+    restoredName: 'Jan Kowalski',
+    secondMessage:
+      'Book a meeting with Anna Nowak, phone 601 234 567, email anna.nowak@example.pl.',
+    secondAnswer: [
+      'Sure. Here is the message to send to <EMAIL_1>:',
+      'Dear <OSOBA_1>, I suggest a meeting on Thursday at 10:00. ' +
+        'If anything changes, please call <TELEFON_1>.',
+    ],
+    composer: 'Message',
+    send: 'Send',
+    autoOption: 'Automatically on send',
+    titleCard: ['Protects personal data in AI chats', 'Chrome extension'],
+    typing: 'You write a message with personal data',
+    detected: ['AInonim spots it at once', 'Locally, in the browser – the text never leaves it'],
+    panel: ['The panel shows what it found', 'And you choose: a token or a general description'],
+    masking: 'One click replaces the data with tokens',
+    sending: [
+      'You send – the model gets only tokens',
+      'And on your screen AInonim shows the originals',
+    ],
+    restored: ['You see the real data', 'Hover to see what the model got'],
+    autoIntro: 'You can also mask automatically',
+    autoPath: 'Settings → Masking → Automatically on send',
+    enter: 'Now just press Enter',
+    autoDone: 'Data masked on send – no clicking',
+    endCard: [
+      'Your data stays with you',
+      'ChatGPT · Claude · Gemini · Grok · Perplexity and other AI chats',
+    ],
+  },
+}[LANGUAGE];
 
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 
@@ -311,6 +386,7 @@ const frames = await mkdtemp(join(tmpdir(), 'ainonim-video-'));
 const { context, worker, extensionId } = await launch({
   viewport: { width: VIEWPORT.width * SCALE, height: VIEWPORT.height * SCALE },
   deviceScaleFactor: 1,
+  language: LANGUAGE,
 });
 
 /** Zoom every tab to SCALE; zoom is kept per site, so this is repeated after each navigation. */
@@ -329,9 +405,9 @@ try {
   await zoomTabs(page);
   await installOverlay(page, icon, mouse);
   await page.evaluate(() => window.demo.cursor(false));
-  await card(page, 'AInonim', ['Chroni dane osobowe w czatach AI'], 'Rozszerzenie do Chrome');
+  await card(page, 'AInonim', [TEXTS.titleCard[0]], TEXTS.titleCard[1]);
   // Let the engine load behind the title card, so the recording has no waiting.
-  const composer = page.getByRole('textbox', { name: 'Wiadomość' });
+  const composer = page.getByRole('textbox', { name: TEXTS.composer });
   await composer.click();
   await page.keyboard.type('Jan Kowalski');
   await page.waitForFunction(() => CSS.highlights?.get('ainonim-pii')?.size > 0, undefined, {
@@ -352,32 +428,28 @@ try {
   await sleep(600);
 
   // 1. Typing a message with personal data.
-  await caption(page, 'Piszesz wiadomość z danymi osobowymi');
+  await caption(page, TEXTS.typing);
   await clickAt(page, await centreOf(composer), 900);
   await sleep(300);
-  await typeText(page, FIRST_MESSAGE);
+  await typeText(page, TEXTS.firstMessage);
 
   // 2. Detection, in the browser.
   await iconOf(page).waitFor({ state: 'visible' });
   await page.waitForFunction(() => CSS.highlights?.get('ainonim-pii')?.size > 0, undefined, {
     timeout: 30_000,
   });
-  await caption(
-    page,
-    'AInonim od razu je wykrywa',
-    'Lokalnie, w przeglądarce – tekst nigdzie nie wychodzi',
-  );
+  await caption(page, ...TEXTS.detected);
   await moveTo(page, mouse.x + 40, mouse.y - 60, 500);
   await sleep(2200);
 
   // 3. The panel.
-  await caption(page, 'W panelu widzisz, co znalazł', 'I wybierasz: znacznik albo opis ogólny');
+  await caption(page, ...TEXTS.panel);
   await clickAt(page, await centreOf(iconOf(page)), 900);
   await waitForPanelRows(page, 3);
   await sleep(2400);
 
   // 4. Masking.
-  await caption(page, 'Jedno kliknięcie zamienia dane na znaczniki');
+  await caption(page, TEXTS.masking);
   await clickAt(page, await maskButtonPoint(page), 800);
   await page.waitForFunction(() => document.body.innerText.includes('<OSOBA_1>'));
   await sleep(700);
@@ -385,39 +457,31 @@ try {
   await sleep(1800);
 
   // 5. Sending; the model answers with tokens.
-  await caption(
-    page,
-    'Wysyłasz – model dostaje tylko znaczniki',
-    'A na Twoim ekranie AInonim pokazuje oryginały',
-  );
-  await clickAt(page, await centreOf(page.getByRole('button', { name: 'Wyślij' })), 700);
+  await caption(page, ...TEXTS.sending);
+  await clickAt(page, await centreOf(page.getByRole('button', { name: TEXTS.send })), 700);
   await sleep(900);
   await moveTo(page, VIEWPORT.width * 0.86, VIEWPORT.height * 0.45, 700);
-  await streamAnswer(page, FIRST_ANSWER, 85);
+  await streamAnswer(page, TEXTS.firstAnswer, 85);
 
   // 6. Restored on screen.
   await waitForAnswerText(page, 'Kowalski');
-  await caption(
-    page,
-    'A Ty widzisz prawdziwe dane',
-    'Nawet w odmianie: <OSOBA_1:wołacz> → „Janie Kowalski”',
-  );
+  await caption(page, ...TEXTS.restored);
   await sleep(1200);
   // The restored name is marked with a highlight, not an element, so its place comes from a range.
-  const name = await page.evaluate(() => {
+  const name = await page.evaluate((restored) => {
     const body = [...document.querySelectorAll('[data-response-body]')].at(-1);
     const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-      const at = node.data.indexOf('Janie Kowalski');
+      const at = node.data.indexOf(restored);
       if (at < 0) continue;
       const range = document.createRange();
       range.setStart(node, at);
-      range.setEnd(node, at + 'Janie Kowalski'.length);
+      range.setEnd(node, at + restored.length);
       const rect = range.getBoundingClientRect();
       return { x: rect.left + rect.width * 0.6, y: rect.top + rect.height * 0.6 };
     }
     throw new Error('the restored name is not on the page');
-  });
+  }, TEXTS.restoredName);
   await moveTo(page, name.x, name.y, 800);
   await sleep(500);
   await drawTooltip(page, 'OSOBA', 0, { x: name.x - 6, y: name.y + 20 });
@@ -425,20 +489,18 @@ try {
   await removeTooltip(page);
 
   // 7. Automatic masking, switched on in the options.
-  await caption(page, 'Możesz też maskować automatycznie');
+  await caption(page, TEXTS.autoIntro);
   await sleep(1400);
   await page.goto(`chrome-extension://${extensionId}/options.html#general`);
   await page.locator('#panel-general').waitFor({ state: 'visible' });
   await zoomTabs(page);
   await installOverlay(page, icon, mouse);
   await recorder.restart();
-  await caption(page, 'Ustawienia → Maskowanie → Automatycznie przy wysyłce');
+  await caption(page, TEXTS.autoPath);
   await sleep(900);
   await clickAt(
     page,
-    await centreOf(
-      page.locator('#panel-general .choice-label', { hasText: 'Automatycznie przy wysyłce' }),
-    ),
+    await centreOf(page.locator('#panel-general .choice-label', { hasText: TEXTS.autoOption })),
     900,
   );
   await sleep(2200);
@@ -448,33 +510,28 @@ try {
   await zoomTabs(page);
   await installOverlay(page, icon, mouse);
   await recorder.restart();
-  await caption(page, 'Teraz wystarczy nacisnąć Enter');
-  const second = page.getByRole('textbox', { name: 'Wiadomość' });
+  await caption(page, TEXTS.enter);
+  const second = page.getByRole('textbox', { name: TEXTS.composer });
   await clickAt(page, await centreOf(second), 800);
   await sleep(300);
-  await typeText(page, SECOND_MESSAGE);
+  await typeText(page, TEXTS.secondMessage);
   await page.waitForFunction(() => CSS.highlights?.get('ainonim-pii')?.size >= 3, undefined, {
     timeout: 30_000,
   });
   await sleep(900);
   await page.keyboard.press('Enter');
   await page.waitForSelector('[data-message-author-role="user"]', { timeout: 15_000 });
-  await caption(page, 'Dane zamaskowane przy wysyłce – bez klikania');
+  await caption(page, TEXTS.autoDone);
   await sleep(900);
   await moveTo(page, VIEWPORT.width * 0.86, VIEWPORT.height * 0.45, 700);
-  await streamAnswer(page, SECOND_ANSWER, 85);
+  await streamAnswer(page, TEXTS.secondAnswer, 85);
   await waitForAnswerText(page, 'Nowak');
   await sleep(3000);
 
   // End card.
   await caption(page, '');
   await page.evaluate(() => window.demo.cursor(false));
-  await card(
-    page,
-    'AInonim',
-    ['Twoje dane zostają u Ciebie'],
-    'ChatGPT · Claude · Gemini · Grok · Perplexity i inne czaty AI',
-  );
+  await card(page, 'AInonim', [TEXTS.endCard[0]], TEXTS.endCard[1]);
   await sleep(3600);
   await recorder.stop();
   await mkdir(resolve(OUT, '..'), { recursive: true });

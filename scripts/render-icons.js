@@ -3,7 +3,9 @@
 // popup's meta tag adds them to `action.default_icon`), the small promo tile
 // assets/store/promo-440x280.png and the marquee assets/store/marquee-1400x560.png (with the panel
 // screenshot from `npm run screenshots`). Run after changing the SVG or the screenshots:
-// `node scripts/render-icons.js`. Both promo images are opaque PNGs, as the store requires.
+// `node scripts/render-icons.js`. Both promo images are opaque PNGs, as the store requires. The
+// English pair goes to assets/store/en/, its marquee with the English panel screenshot
+// (`npm run screenshots -- --lang=en`).
 import { mkdir, readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { chromium } from '@playwright/test';
@@ -14,8 +16,22 @@ const ICON_SIZES = [16, 32, 48, 128];
 const svg = await readFile(resolve(ROOT, 'assets/icon.svg'), 'utf8');
 const svgUrl = `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`;
 
-const PROMO = `<!doctype html>
-<html lang="pl"><head><meta charset="utf-8"><style>
+/** The promo text and its language, per store listing. */
+const PROMO_TEXTS = {
+  pl: {
+    lang: 'pl',
+    tagline: 'Maskuje polskie dane osobowe, zanim trafią do czatu AI. Lokalnie, bez wysyłania.',
+    dir: 'assets/store',
+  },
+  en: {
+    lang: 'en',
+    tagline: 'Masks Polish personal data before it reaches an AI chat. Locally, nothing sent.',
+    dir: 'assets/store/en',
+  },
+};
+
+const promoHtml = ({ lang, tagline }) => `<!doctype html>
+<html lang="${lang}"><head><meta charset="utf-8"><style>
   html, body { margin: 0; }
   body {
     width: 440px; height: 280px; box-sizing: border-box; padding: 34px 36px;
@@ -36,16 +52,13 @@ const PROMO = `<!doctype html>
   .token { background: #ff6b4a; color: #1d2b4f; padding: 6px 9px; border-radius: 6px; }
 </style></head><body>
   <div class="head"><img src="${svgUrl}" alt=""><h1><span class="ai">AI</span>nonim</h1></div>
-  <p>Maskuje polskie dane osobowe, zanim trafią do czatu AI. Lokalnie, bez wysyłania.</p>
+  <p>${tagline}</p>
   <div class="example"><span class="before">Jan Kowalski</span><span>→</span>
     <span class="token">&lt;OSOBA_1&gt;</span></div>
 </body></html>`;
 
-const panelShot = await readFile(resolve(ROOT, 'assets/store/hires/screenshot-1-panel.png'));
-const panelUrl = `data:image/png;base64,${panelShot.toString('base64')}`;
-
-const MARQUEE = `<!doctype html>
-<html lang="pl"><head><meta charset="utf-8"><style>
+const marqueeHtml = ({ lang, tagline }, panelUrl) => `<!doctype html>
+<html lang="${lang}"><head><meta charset="utf-8"><style>
   html, body { margin: 0; }
   body {
     width: 1400px; height: 560px; box-sizing: border-box; padding: 64px 72px;
@@ -73,7 +86,7 @@ const MARQUEE = `<!doctype html>
 </style></head><body>
   <div class="text">
     <div class="head"><img src="${svgUrl}" alt=""><h1><span class="ai">AI</span>nonim</h1></div>
-    <p>Maskuje polskie dane osobowe, zanim trafią do czatu AI. Lokalnie, bez wysyłania.</p>
+    <p>${tagline}</p>
     <div class="example"><span class="before">Jan Kowalski</span><span>→</span>
       <span class="token">&lt;OSOBA_1&gt;</span></div>
   </div>
@@ -83,7 +96,6 @@ const MARQUEE = `<!doctype html>
 const browser = await chromium.launch();
 try {
   await mkdir(resolve(ROOT, 'public/icon'), { recursive: true });
-  await mkdir(resolve(ROOT, 'assets/store'), { recursive: true });
 
   for (const size of ICON_SIZES) {
     const page = await browser.newPage({ viewport: { width: size, height: size } });
@@ -97,19 +109,26 @@ try {
     console.log(path);
   }
 
-  const page = await browser.newPage({ viewport: { width: 440, height: 280 } });
-  await page.setContent(PROMO);
-  const promo = resolve(ROOT, 'assets/store/promo-440x280.png');
-  await page.screenshot({ path: promo });
-  await page.close();
-  console.log(promo);
+  for (const texts of Object.values(PROMO_TEXTS)) {
+    const dir = resolve(ROOT, texts.dir);
+    await mkdir(dir, { recursive: true });
 
-  const marqueePage = await browser.newPage({ viewport: { width: 1400, height: 560 } });
-  await marqueePage.setContent(MARQUEE);
-  const marquee = resolve(ROOT, 'assets/store/marquee-1400x560.png');
-  await marqueePage.screenshot({ path: marquee });
-  await marqueePage.close();
-  console.log(marquee);
+    const page = await browser.newPage({ viewport: { width: 440, height: 280 } });
+    await page.setContent(promoHtml(texts));
+    const promo = resolve(dir, 'promo-440x280.png');
+    await page.screenshot({ path: promo });
+    await page.close();
+    console.log(promo);
+
+    const panelShot = await readFile(resolve(dir, 'hires/screenshot-1-panel.png'));
+    const panelUrl = `data:image/png;base64,${panelShot.toString('base64')}`;
+    const marqueePage = await browser.newPage({ viewport: { width: 1400, height: 560 } });
+    await marqueePage.setContent(marqueeHtml(texts, panelUrl));
+    const marquee = resolve(dir, 'marquee-1400x560.png');
+    await marqueePage.screenshot({ path: marquee });
+    await marqueePage.close();
+    console.log(marquee);
+  }
 } finally {
   await browser.close();
 }
