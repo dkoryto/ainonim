@@ -1,0 +1,6 @@
+{
+  "extDescription": {
+    "message": "Wykrywa i maskuje polskie dane osobowe (PESEL, NIP, IBAN, imiona) w czatach AI i formularzach. Działa lokalnie, nic nie wysyła.",
+    "description": "Opis w manifeście, widoczny na liście rozszerzeń i w sklepie (do 132 znaków)."
+  }
+}

@@ -2,13 +2,20 @@
 // on which site, how many values and of which types. Never a value, a token or any text of the
 // field, so the log can be kept on disk and exported without holding personal data.
 
+import { t } from '~/lib/i18n';
+
 /** How a masking was started: from the panel, or by automatic masking on send. */
 export const LOG_SOURCES = ['manual', 'auto'] as const;
 export type LogSource = (typeof LOG_SOURCES)[number];
 
+/** How each source is named, in the interface language. */
 export const SOURCE_LABELS: Readonly<Record<LogSource, string>> = {
-  manual: 'ręcznie',
-  auto: 'automatycznie',
+  get manual() {
+    return t().detection.sources.manual;
+  },
+  get auto() {
+    return t().detection.sources.auto;
+  },
 };
 
 /** What a content script reports about one masking. */

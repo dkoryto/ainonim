@@ -4,6 +4,7 @@
 export * from './category-modes';
 export * from './detection';
 export * from './display';
+export * from './language';
 export * from './log';
 export * from './masking-mode';
 export * from './site-levels';

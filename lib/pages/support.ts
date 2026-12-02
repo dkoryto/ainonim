@@ -1,6 +1,7 @@
 // Links that let a happy user support the author: a coffee, a review, a recommendation. The store
 // page is built from the extension's own id, so it is right once AInonim is published (an
 // unpacked copy has another id and its links lead nowhere).
+import { t } from '~/lib/i18n';
 
 /** The author's "buy me a coffee" page; empty hides the link until the owner sets it. */
 export const COFFEE_URL = '';
@@ -26,9 +27,10 @@ export interface SupportLinksOptions {
  */
 export function createSupportLinks(doc: Document, options: SupportLinksOptions): HTMLElement {
   const coffeeUrl = options.coffeeUrl ?? COFFEE_URL;
+  const texts = t().pages.support;
   const box = doc.createElement('p');
   box.className = 'support';
-  box.append(doc.createTextNode('Podoba Ci się AInonim? '));
+  box.append(doc.createTextNode(texts.intro));
 
   const link = (href: string, text: string): HTMLAnchorElement => {
     const anchor = doc.createElement('a');
@@ -39,17 +41,17 @@ export function createSupportLinks(doc: Document, options: SupportLinksOptions):
     return anchor;
   };
   const parts: HTMLElement[] = [];
-  if (coffeeUrl !== '') parts.push(link(coffeeUrl, 'Postaw kawę autorowi'));
-  parts.push(link(reviewUrl(options.extensionId), 'Oceń'));
+  if (coffeeUrl !== '') parts.push(link(coffeeUrl, texts.coffee));
+  parts.push(link(reviewUrl(options.extensionId), texts.review));
 
   const share = doc.createElement('button');
   share.type = 'button';
   share.className = 'link-button';
-  share.textContent = 'Poleć znajomym';
-  share.title = 'Kopiuje link do AInonim w Chrome Web Store';
+  share.textContent = texts.share;
+  share.title = texts.shareHint;
   share.addEventListener('click', () => {
     void options.copy(storeUrl(options.extensionId)).then((ok) => {
-      share.textContent = ok ? 'Skopiowano link' : 'Nie udało się skopiować';
+      share.textContent = ok ? texts.copied : texts.copyFailed;
     });
   });
   parts.push(share);

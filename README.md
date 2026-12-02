@@ -98,6 +98,9 @@ Pełne wideo demonstracyjne (1080p, 56 s, bez dźwięku):
   pozwala je usunąć.
 - **Dziennik maskowania**: kiedy, na jakiej stronie i ile danych jakiego rodzaju zamaskowano, bez
   samych danych; eksport CSV i raport do zapisania jako PDF. Można go wyłączyć.
+- **Interfejs po polsku i po angielsku**: domyślnie w języku przeglądarki (polski dla polskiego
+  Chrome, angielski dla pozostałych), do zmiany w zakładce „Ogólne”. Wykrywanie dotyczy polskich
+  danych w obu wersjach.
 
 ## Instalacja
 
@@ -120,7 +123,7 @@ tryb maskowania, sposób pokazywania odpowiedzi (Oryginały / Znaczniki), zapami
 
 | Zakładka     | Co ustawia                                                                  |
 | ------------ | --------------------------------------------------------------------------- |
-| Ogólne       | tryb maskowania, wygląd odpowiedzi w czacie, zapisywanie dziennika          |
+| Ogólne       | tryb maskowania, wygląd odpowiedzi w czacie, zapisywanie dziennika, język   |
 | Strony       | gdzie działa AInonim (wszędzie / czaty AI / lista), lista wyłączonych stron |
 | Kategorie    | które rodzaje danych wykrywać i czym je domyślnie zastępować                |
 | Własne słowa | lista słów i wzorców do maskowania, eksport i import                        |
@@ -185,6 +188,11 @@ trzyma mapowania rozmów (`lib/background/mapping/`) i dopisuje wpisy dziennika 
 **Strony rozszerzenia**: okienko (`entrypoints/popup/`), ustawienia (`entrypoints/options/`,
 zakładki w `lib/pages/options/`) i raport do druku (`entrypoints/report/`); ich logika jest w
 `lib/pages/`. Ustawienia (`storage.sync`) są w `lib/settings/`, po jednym module na obszar.
+
+**Teksty interfejsu** są w `lib/i18n/catalog/`, po jednym pliku na obszar, każdy po polsku i po
+angielsku; angielska wersja musi mieć te same klucze co polska (sprawdza to typ). Kod bierze je z
+`t()` (`lib/i18n/index.ts`), a statyczny HTML przez atrybuty `data-i18n`. Opis w manifeście jest w
+`public/_locales/`.
 
 ### Komunikacja
 

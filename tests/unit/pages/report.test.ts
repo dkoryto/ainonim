@@ -5,6 +5,7 @@ import { formatDateTime } from '~/lib/log/csv';
 import { LOG_STORAGE_KEY } from '~/lib/log/store';
 import type { LogEntry } from '~/lib/shared/log-entries';
 import { renderReport, showReport } from '~/lib/pages/report';
+import { setLocale } from '~/lib/i18n';
 
 const NOW = new Date(2026, 10, 20, 12, 30, 0).getTime();
 
@@ -118,5 +119,15 @@ describe('showReport', () => {
     await vi.waitFor(() => {
       expect(print).toHaveBeenCalledTimes(1);
     });
+  });
+});
+
+describe('report in English', () => {
+  it('titles the report and says when the log is empty', async () => {
+    setLocale('en');
+    const element = root();
+    await renderReport(element, 0);
+    expect(headings(element)).toEqual(['AInonim – personal data masking report']);
+    expect(element.textContent).toContain('The log is empty.');
   });
 });

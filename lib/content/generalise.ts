@@ -2,6 +2,7 @@
 // token. It keeps a little of the meaning (the year of a date, the town of an address) and drops
 // the rest. Generalised text is not a token, so it is never stored in a mapping nor restored.
 
+import { t } from '~/lib/i18n';
 import type { Span } from '~/lib/shared/messages';
 import { hasLabel, labelFor } from '~/lib/shared/labels';
 
@@ -18,12 +19,13 @@ const TOWN_AFTER = /^[ \t]*,?[ \t]*\d{2}-\d{3}[ \t]+(\p{Lu}[\p{L}-]*(?:[ \t]+\p{
 
 function generaliseDate(original: string): string {
   const year = YEAR.exec(original)?.[1];
-  return year === undefined ? '[data]' : `${year} r.`;
+  const texts = t().content.generalised;
+  return year === undefined ? texts.date : texts.year(year);
 }
 
 function generaliseAddress(span: Span, text: string): string {
   const town = TOWN_AFTER.exec(text.slice(span.end))?.[1];
-  return town ?? '[adres]';
+  return town ?? t().content.generalised.address;
 }
 
 /** The generalised form of the value `span` covers in `text` (the text the span was found in). */
@@ -35,6 +37,8 @@ export function generalise(span: Span, text: string): string {
     case 'ADDRESS':
       return generaliseAddress(span, text);
     default:
-      return hasLabel(span.entity_type) ? `[${labelFor(span.entity_type)}]` : '[dane]';
+      return hasLabel(span.entity_type)
+        ? `[${labelFor(span.entity_type)}]`
+        : t().content.generalised.other;
   }
 }

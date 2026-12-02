@@ -1,6 +1,7 @@
 // The panel's list of values: one row per distinct value, with its checkbox and its
 // "znacznik | ogólnie" switch, and the user's choices in them, which outlive a rebuilt list.
 
+import { t } from '~/lib/i18n';
 import type { Span } from '~/lib/shared/messages';
 import type { BadgeItem, MaskChoice, MaskMode } from './badge-types';
 import { element } from './badge-dom';
@@ -75,9 +76,10 @@ function modeOf(choices: Choices, key: string, defaultMode: MaskMode | undefined
 function modeSwitch(item: BadgeItem, key: string, out: HTMLElement, choices: Choices): HTMLElement {
   const group = element('span', 'mode');
   group.setAttribute('role', 'group');
-  group.setAttribute('aria-label', `Zamień „${item.original}” na`);
-  const token = element('button', '', 'znacznik');
-  const generalised = element('button', '', 'ogólnie');
+  const texts = t().content.panel;
+  group.setAttribute('aria-label', texts.replaceWith(item.original));
+  const token = element('button', '', texts.modeToken);
+  const generalised = element('button', '', texts.modeGeneral);
   const sync = (): void => {
     const isGeneral = modeOf(choices, key, item.defaultMode) === 'general';
     token.setAttribute('aria-pressed', String(!isGeneral));

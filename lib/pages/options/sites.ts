@@ -17,11 +17,11 @@ import {
   removeAllowedSite,
   setSiteLevel,
   setSiteScope,
-  SITE_PATTERN_PROBLEMS,
   parseSitePattern,
 } from '~/lib/settings';
 import { type SiteAdapter, adapters } from '~/lib/sites';
 import { button } from '~/lib/pages/controls';
+import { t } from '~/lib/i18n';
 import { heading, make } from './dom';
 import { checkRadio, radioGroup } from './general';
 
@@ -46,23 +46,15 @@ export function chatName(adapter: Pick<SiteAdapter, 'id'>): string {
 /** Sites set to "Wyłączone": capped like the allow-list, so siteLevels stays well within quota. */
 export const MAX_BLOCKED_SITES = MAX_ALLOWED_SITES;
 
-export const SCOPE_OPTIONS: readonly { value: SiteScope; label: string; hint: string }[] = [
-  {
-    value: 'all',
-    label: 'Na wszystkich stronach',
-    hint: 'AInonim sprawdza pola tekstowe na każdej stronie, a w czatach AI także przywraca dane w odpowiedziach.',
-  },
-  {
-    value: 'chats',
-    label: 'Tylko w czatach AI',
-    hint: 'Tylko na stronach czatów z listy poniżej. Na pozostałych stronach AInonim nic nie robi.',
-  },
-  {
-    value: 'list',
-    label: 'Tylko na wybranych stronach',
-    hint: 'Tylko na stronach dopisanych do listy poniżej – również czat AI trzeba na nią dodać.',
-  },
-];
+/** The scopes with their labels and hints, in the current language. */
+export function scopeOptions(): { value: SiteScope; label: string; hint: string }[] {
+  const text = t().options.sites;
+  return [
+    { value: 'all', label: text.scopeAll, hint: text.scopeAllHint },
+    { value: 'chats', label: text.scopeChats, hint: text.scopeChatsHint },
+    { value: 'list', label: text.scopeList, hint: text.scopeListHint },
+  ];
+}
 
 interface SiteListEditor {
   section: HTMLElement;
@@ -95,7 +87,7 @@ function siteForm(
   input.autocomplete = 'off';
   input.spellcheck = false;
   input.maxLength = 300;
-  const addButton = button(doc, 'Dodaj');
+  const addButton = button(doc, t().options.sites.add);
   addButton.type = 'submit';
   form.append(input, addButton);
   return { form, input };
@@ -103,8 +95,8 @@ function siteForm(
 
 function siteRow(doc: Document, site: string, onRemove: () => void): HTMLLIElement {
   const row = make(doc, 'li', 'site-row');
-  const remove = button(doc, 'Usuń', 'site-remove');
-  remove.setAttribute('aria-label', `Usuń ${site}`);
+  const remove = button(doc, t().options.sites.remove, 'site-remove');
+  remove.setAttribute('aria-label', t().options.sites.removeSite(site));
   remove.addEventListener('click', onRemove);
   row.append(make(doc, 'span', 'site-name', site), remove);
   return row;
@@ -130,12 +122,12 @@ function siteListEditor(doc: Document, options: SiteListOptions): SiteListEditor
     event.preventDefault();
     const parsed = parseSitePattern(input.value, options.allowWildcard);
     if (!parsed.ok) {
-      status.textContent = SITE_PATTERN_PROBLEMS[parsed.problem];
+      status.textContent = t().options.sites.problems[parsed.problem];
       input.setAttribute('aria-invalid', 'true');
       return;
     }
     if (count >= options.max) {
-      status.textContent = `Lista może mieć najwyżej ${String(options.max)} stron.`;
+      status.textContent = t().options.sites.tooMany(options.max);
       return;
     }
     input.removeAttribute('aria-invalid');
@@ -172,9 +164,9 @@ function siteListEditor(doc: Document, options: SiteListOptions): SiteListEditor
 function saveError(error: unknown): string {
   if (error instanceof SiteListTooLargeError) {
     const kb = String(SYNC_ITEM_QUOTA_BYTES / 1024);
-    return `Lista jest za duża, by ją zapisać (limit synchronizacji to ${kb} KB).`;
+    return t().options.sites.tooLarge(kb);
   }
-  return 'Nie udało się zapisać zmiany.';
+  return t().options.sites.saveFailed;
 }
 
 function chatList(doc: Document): HTMLElement {
@@ -182,14 +174,8 @@ function chatList(doc: Document): HTMLElement {
   const list = make(doc, 'ul', 'chat-names');
   for (const adapter of adapters) list.append(make(doc, 'li', undefined, chatName(adapter)));
   section.append(
-    make(doc, 'h3', 'section-title', 'Obsługiwane czaty AI'),
-    make(
-      doc,
-      'p',
-      'hint',
-      'Na tych stronach AInonim zna pole wiadomości i odpowiedzi modelu: maskuje przy wysyłce ' +
-        'i przywraca dane w odpowiedziach.',
-    ),
+    make(doc, 'h3', 'section-title', t().options.sites.chatsTitle),
+    make(doc, 'p', 'hint', t().options.sites.chatsHint),
     list,
   );
   return section;
@@ -197,16 +183,15 @@ function chatList(doc: Document): HTMLElement {
 
 export async function mountSites(panel: HTMLElement): Promise<void> {
   const doc = panel.ownerDocument;
-  const scopeGroup = radioGroup(doc, 'site-scope', 'Gdzie działa AInonim', SCOPE_OPTIONS);
+  const text = t().options.sites;
+  const scopeGroup = radioGroup(doc, 'site-scope', text.scopeLegend, scopeOptions());
 
   const allowed = siteListEditor(doc, {
     className: 'allowed',
-    title: 'Wybrane strony',
-    hint:
-      'Wpisz adres strony, np. example.com. „*.example.com” obejmuje example.com i wszystkie ' +
-      'jej subdomeny.',
-    empty: 'Lista jest pusta – AInonim nie działa teraz na żadnej stronie.',
-    placeholder: 'np. example.com albo *.example.com',
+    title: text.allowedTitle,
+    hint: text.allowedHint,
+    empty: text.allowedEmpty,
+    placeholder: text.allowedPlaceholder,
     allowWildcard: true,
     max: MAX_ALLOWED_SITES,
     add: addAllowedSite,
@@ -215,12 +200,10 @@ export async function mountSites(panel: HTMLElement): Promise<void> {
   });
   const blocked = siteListEditor(doc, {
     className: 'blocked',
-    title: 'Wyłączone strony',
-    hint:
-      'Tu AInonim nie działa, bez względu na wybór powyżej. Stronę możesz też wyłączyć ' +
-      'w okienku rozszerzenia („Wyłączone”).',
-    empty: 'Brak wyłączonych stron.',
-    placeholder: 'np. example.com',
+    title: text.blockedTitle,
+    hint: text.blockedHint,
+    empty: text.blockedEmpty,
+    placeholder: text.blockedPlaceholder,
     allowWildcard: false,
     max: MAX_BLOCKED_SITES,
     add: (host) => setSiteLevel(host, 'off'),
@@ -254,12 +237,7 @@ export async function mountSites(panel: HTMLElement): Promise<void> {
   await reloadBlocked();
 
   panel.replaceChildren(
-    ...heading(
-      doc,
-      'Strony',
-      'Na jakich stronach AInonim sprawdza wpisywany tekst. Ustawienia są synchronizowane ' +
-        'z kontem przeglądarki.',
-    ),
+    ...heading(doc, text.title, text.titleHint),
     scopeGroup,
     allowed.section,
     chatList(doc),

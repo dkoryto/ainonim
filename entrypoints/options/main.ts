@@ -7,6 +7,7 @@ import { mountLog } from '~/lib/pages/options/log';
 import { mountSites } from '~/lib/pages/options/sites';
 import { mountWords } from '~/lib/pages/options/words';
 import { setupTabs } from '~/lib/pages/options/tabs';
+import { startLocalizedPage } from '~/lib/pages/page-locale';
 
 const MOUNTS: Record<string, (panel: HTMLElement) => void | Promise<void>> = {
   general: mountGeneral,
@@ -16,6 +17,9 @@ const MOUNTS: Record<string, (panel: HTMLElement) => void | Promise<void>> = {
   log: mountLog,
   about: mountAbout,
 };
+
+// The texts are in the chosen language before any tab draws itself.
+await startLocalizedPage(document);
 
 for (const [name, mount] of Object.entries(MOUNTS)) {
   const panel = document.getElementById(`panel-${name}`);

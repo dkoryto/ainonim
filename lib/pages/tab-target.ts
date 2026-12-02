@@ -1,4 +1,5 @@
 import type { SiteAccess } from '~/lib/sites/access';
+import { t } from '~/lib/i18n';
 import { normalizeHostname } from '~/lib/settings';
 
 /** What the popup can offer for the active tab. */
@@ -36,27 +37,11 @@ export function describeTabUrl(url: string | undefined): TabTarget {
   return { kind: 'site', hostname };
 }
 
-const UNSUPPORTED_NOTES: Record<Extract<TabTarget, { kind: 'unsupported' }>['reason'], string> = {
-  'browser-page': 'Na stronach przeglądarki AInonim nie działa.',
-  'web-store': 'Chrome nie pozwala rozszerzeniom działać w Chrome Web Store.',
-  file: 'Na plikach otwartych z dysku AInonim nie działa.',
-  unknown: 'Nie udało się odczytać adresu tej karty.',
-};
-
 export function unsupportedNote(target: Extract<TabTarget, { kind: 'unsupported' }>): string {
-  return UNSUPPORTED_NOTES[target.reason];
+  return t().popup.unsupported[target.reason];
 }
-
-const ACCESS_TEXTS: Record<SiteAccess['reason'], string> = {
-  all: 'Działa na tej stronie.',
-  chat: 'Działa na tej stronie.',
-  listed: 'Działa na tej stronie (jest na liście stron).',
-  blocked: 'Wyłączone na tej stronie.',
-  'not-chat': 'Wyłączone: w ustawieniach wybrano „Tylko czaty AI”.',
-  'not-listed': 'Wyłączone: tej strony nie ma na liście wybranych stron.',
-};
 
 /** One line on whether AInonim runs on the tab's site, and why not. */
 export function accessText(access: SiteAccess): string {
-  return ACCESS_TEXTS[access.reason];
+  return t().popup.access[access.reason];
 }

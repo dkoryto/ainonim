@@ -2,6 +2,8 @@
 // (ChatGPT's e-mail "writing block" is a ProseMirror editor), which AInonim never writes to.
 // It lives in a shadow root so the site's styles do not reach it.
 
+import { t } from '~/lib/i18n';
+
 export const LEGEND_ATTRIBUTE = 'data-ainonim-legend';
 
 // Closed shadow roots are unreachable from outside; tests read them through this map.
@@ -29,7 +31,7 @@ function legendBox(doc: Document, entries: readonly [string, string][]): HTMLEle
     'font: 12px/1.4 system-ui, sans-serif; margin: 4px 0; padding: 4px 8px; ' +
     'border-left: 3px solid #888; opacity: 0.85; user-select: text;';
   const heading = doc.createElement('div');
-  heading.textContent = 'AInonim – oryginały danych w bloku poniżej:';
+  heading.textContent = t().content.restore.legend;
   box.append(heading);
   for (const [token, original] of entries) {
     const line = doc.createElement('div');

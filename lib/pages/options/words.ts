@@ -2,6 +2,7 @@
 // every analysed text (lib/shared/custom-words.ts) and masks them as `<SLOWO_n>`.
 //
 // The list is user data: it is kept in storage.sync only, and export writes a local file.
+import { t } from '~/lib/i18n';
 import { PROBLEM_TEXT, checkCustomWord } from '~/lib/shared/custom-words';
 import {
   type CustomWord,
@@ -21,7 +22,10 @@ import { heading, make } from './dom';
 
 export const EXPORT_FORMAT = 'ainonim-custom-words';
 export const EXPORT_VERSION = 1;
-export const EXPORT_FILE_NAME = 'ainonim-wlasne-slowa.json';
+/** The export's file name, in the interface language. */
+export function exportFileName(): string {
+  return t().detection.words.fileName;
+}
 /** "Usuń wszystkie" is offered from this many entries on; fewer are quick to delete one by one. */
 const CLEAR_ALL_FROM = 4;
 
@@ -42,14 +46,14 @@ export function importWords(json: string, existing: readonly CustomWord[]): Impo
   try {
     data = JSON.parse(json);
   } catch {
-    return { ok: false, error: 'To nie jest plik JSON.' };
+    return { ok: false, error: t().detection.words.notJson };
   }
   const file = typeof data === 'object' && data !== null ? (data as Record<string, unknown>) : {};
   if (file.format !== EXPORT_FORMAT || !Array.isArray(file.words)) {
-    return { ok: false, error: 'To nie jest plik z listą własnych słów AInonim.' };
+    return { ok: false, error: t().detection.words.notWordsFile };
   }
   if (file.version !== EXPORT_VERSION) {
-    return { ok: false, error: 'Ta wersja pliku nie jest obsługiwana.' };
+    return { ok: false, error: t().detection.words.unsupportedVersion };
   }
   const words = [...existing];
   const seen = new Set(words.map(customWordKey));
@@ -67,9 +71,9 @@ export function importWords(json: string, existing: readonly CustomWord[]): Impo
 function saveError(error: unknown): string {
   if (error instanceof CustomWordsTooLargeError) {
     const kb = String(SYNC_ITEM_QUOTA_BYTES / 1024);
-    return `Lista jest za duża, by ją zapisać (limit synchronizacji to ${kb} KB). Usuń lub skróć część wpisów.`;
+    return t().detection.words.tooLarge(kb);
   }
-  return 'Nie udało się zapisać listy.';
+  return t().detection.words.saveError;
 }
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -107,8 +111,9 @@ function wordsUi(doc: Document): WordsUi {
   status.setAttribute('role', 'status');
   const confirm = make(doc, 'span', 'confirm');
   const confirmText = make(doc, 'span');
-  const confirmYes = button(doc, 'Usuń', 'danger');
-  const confirmNo = button(doc, 'Anuluj');
+  const texts = t().detection.words;
+  const confirmYes = button(doc, texts.delete, 'danger');
+  const confirmNo = button(doc, texts.cancel);
   confirm.append(confirmText, confirmYes, confirmNo);
   confirm.hidden = true;
   const fileInput = make(doc, 'input');
@@ -118,14 +123,14 @@ function wordsUi(doc: Document): WordsUi {
   return {
     list: make(doc, 'ul', 'words'),
     status,
-    add: button(doc, '+ Dodaj słowo'),
-    clearAll: button(doc, 'Usuń wszystkie', 'danger-outline'),
+    add: button(doc, texts.add),
+    clearAll: button(doc, texts.clearAll, 'danger-outline'),
     confirm,
     confirmText,
     confirmYes,
     confirmNo,
-    exportButton: button(doc, 'Eksportuj'),
-    importButton: button(doc, 'Importuj'),
+    exportButton: button(doc, texts.export),
+    importButton: button(doc, texts.import),
     fileInput,
   };
 }
@@ -151,9 +156,10 @@ function describeRow(row: HTMLElement, input: HTMLInputElement): void {
     return;
   }
   const regex = input.dataset.regex === 'true';
-  kind.textContent = regex ? 'wzorzec' : 'słowo';
+  const texts = t().detection.words;
+  kind.textContent = regex ? texts.kindPattern : texts.kindWord;
   const checked = checkCustomWord({ value, regex });
-  problem.textContent = checked.ok ? '' : `${PROBLEM_TEXT[checked.problem]} – wpis jest pomijany.`;
+  problem.textContent = checked.ok ? '' : texts.skipped(PROBLEM_TEXT[checked.problem]);
   if (checked.ok) input.removeAttribute('aria-invalid');
   else input.setAttribute('aria-invalid', 'true');
 }
@@ -168,12 +174,13 @@ function wordRow(
   input.maxLength = MAX_CUSTOM_WORD_LENGTH;
   input.value = word?.value ?? '';
   input.dataset.regex = String(word?.regex ?? false);
-  input.setAttribute('aria-label', 'Słowo, fraza lub wyrażenie regularne');
-  input.placeholder = 'np. Projekt Feniks albo KS-\\d+/\\d+';
+  const texts = t().detection.words;
+  input.setAttribute('aria-label', texts.inputLabel);
+  input.placeholder = texts.inputPlaceholder;
   const remove = button(doc, '', 'word-delete');
   remove.append(binIcon(doc));
-  remove.setAttribute('aria-label', 'Usuń wpis');
-  remove.title = 'Usuń wpis';
+  remove.setAttribute('aria-label', texts.deleteEntry);
+  remove.title = texts.deleteEntry;
   row.append(input, make(doc, 'span', 'word-kind'), remove, make(doc, 'span', 'word-problem'));
   return { row, input, remove };
 }
@@ -190,7 +197,7 @@ function downloadWords(doc: Document, words: readonly CustomWord[]): void {
   const url = URL.createObjectURL(blob);
   const link = make(doc, 'a');
   link.href = url;
-  link.download = EXPORT_FILE_NAME;
+  link.download = exportFileName();
   link.click();
   URL.revokeObjectURL(url);
 }
@@ -232,7 +239,7 @@ function wireList(ui: WordsUi, save: () => Promise<void>): (words: readonly Cust
     refreshControls(ui);
   });
   ui.clearAll.addEventListener('click', () => {
-    ui.confirmText.textContent = `Usunąć wszystkie wpisy (${String(ui.list.children.length)})?`;
+    ui.confirmText.textContent = t().detection.words.confirmClearAll(ui.list.children.length);
     ui.confirm.hidden = false;
     refreshControls(ui);
     ui.confirmNo.focus();
@@ -269,13 +276,13 @@ function wireFiles(
     void file.text().then(async (text) => {
       const result = importWords(text, collectWords(ui.list));
       if (!result.ok) {
-        status.textContent = `Nie zaimportowano: ${result.error}`;
+        status.textContent = t().detection.words.importFailed(result.error);
         return;
       }
       showWords(result.words);
       await save();
       if (status.textContent === '') {
-        status.textContent = `Zaimportowano. Dodano: ${String(result.added)}, pominięto: ${String(result.skipped)} (duplikaty lub nieprawidłowe wpisy).`;
+        status.textContent = t().detection.words.imported(result.added, result.skipped);
       }
     });
   });
@@ -314,15 +321,7 @@ export async function mountWords(panel: HTMLElement): Promise<void> {
   fileActions.append(ui.exportButton, ui.importButton, ui.fileInput);
 
   panel.replaceChildren(
-    ...heading(
-      doc,
-      'Własne słowa',
-      'Słowa i frazy, które AInonim ma zawsze maskować, np. nazwy projektów czy klientów. ' +
-        'Zwykły wpis pasuje jako całe słowo, bez względu na wielkość liter. Wpis z jednym ze ' +
-        'znaków [ ] \\ + * ? { } ( ) | ^ $ jest wyrażeniem regularnym. W tekście stają się ' +
-        'znacznikami <SLOWO_1>, <SLOWO_2>… Lista jest przechowywana w ustawieniach przeglądarki ' +
-        '(synchronizowanych z jej kontem) i nigdzie indziej nie trafia.',
-    ),
+    ...heading(doc, t().detection.words.title, t().detection.words.hint),
     ui.list,
     listActions,
     fileActions,

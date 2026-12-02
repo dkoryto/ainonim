@@ -3,6 +3,7 @@
 // level (lib/sites/access.ts: the site's own level, the scope and the allow-list) decides whether
 // anything runs; at `off` nothing is left on the page.
 import { browser } from 'wxt/browser';
+import { loadLocale, watchLocale } from '~/lib/i18n';
 import {
   analyzeInConversation,
   analyzeText,
@@ -217,11 +218,15 @@ export function runContentScript(url: string, onInvalidated: (teardown: () => vo
     }
   };
 
+  // The panel and icon are drawn on demand, so they pick up the language set when they are drawn.
+  void loadLocale();
+  const stopLocale = watchLocale(() => undefined);
   // Called with the level now and again whenever the site levels, scope or allow-list change it.
   const unsubscribe = watchSiteAccess(url, (access) => {
     apply(access.level);
   });
   onInvalidated(() => {
+    stopLocale();
     unsubscribe();
     apply('off');
   });

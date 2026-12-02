@@ -1,6 +1,7 @@
 // Tab "Dziennik": the log of maskings, metadata only (lib/log/). A summary, the most masked
 // kinds of data and the sites, the latest entries, and export as CSV or a printable report.
 import { browser } from 'wxt/browser';
+import { t } from '~/lib/i18n';
 import { toCsv } from '~/lib/log/csv';
 import { type LogEntry, summarize } from '~/lib/shared/log-entries';
 import { clearLog, onLogChange, readLog } from '~/lib/log/store';
@@ -15,11 +16,11 @@ const TOP_CATEGORIES = 8;
 
 export const REPORT_PATH = '/report.html';
 
-/** `ainonim-dziennik-2026-11-21.csv` */
+/** `ainonim-dziennik-2026-11-21.csv` (`ainonim-log-…` in English) */
 export function csvFileName(now: Date): string {
   const pad = (n: number): string => String(n).padStart(2, '0');
   const day = `${String(now.getFullYear())}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-  return `ainonim-dziennik-${day}.csv`;
+  return t().detection.log.csvFileName(day);
 }
 
 function saveFile(doc: Document, name: string, text: string): void {
@@ -81,24 +82,20 @@ interface LogUi {
 /** Draws the tab into `panel`, everything but the heading empty until the log is rendered. */
 function drawLogTab(panel: HTMLElement): LogUi {
   const doc = panel.ownerDocument;
-  const disabledNote = make(
-    doc,
-    'p',
-    'log-note log-disabled',
-    'Zapisywanie dziennika jest wyłączone (zakładka „Ogólne”). Nowe maskowania nie są zapisywane.',
-  );
+  const texts = t().detection.log;
+  const disabledNote = make(doc, 'p', 'log-note log-disabled', texts.disabled);
   disabledNote.hidden = true;
-  const empty = make(doc, 'p', 'log-note log-empty', 'Dziennik jest pusty.');
+  const empty = make(doc, 'p', 'log-note log-empty', texts.empty);
   const summary = make(doc, 'div', 'log-summary');
   const breakdown = make(doc, 'div', 'log-breakdown');
 
-  const exportCsv = button(doc, 'Eksportuj CSV');
-  const report = button(doc, 'Raport PDF');
-  report.title = 'Otwiera raport do wydruku; w oknie drukowania wybierz „Zapisz jako PDF”.';
-  const clear = button(doc, 'Wyczyść dziennik', 'danger-outline');
+  const exportCsv = button(doc, texts.exportCsv);
+  const report = button(doc, texts.report);
+  report.title = texts.reportHint;
+  const clear = button(doc, texts.clear, 'danger-outline');
   const confirm = confirmPrompt(doc, clear, {
-    question: 'Usunąć wszystkie wpisy dziennika?',
-    yes: 'Tak, wyczyść',
+    question: texts.clearQuestion,
+    yes: texts.clearYes,
     yesClass: 'danger',
   });
   const actions = make(doc, 'div', 'log-actions');
@@ -109,16 +106,11 @@ function drawLogTab(panel: HTMLElement): LogUi {
 
   const recent = make(doc, 'section', 'log-recent');
   const tableWrap = make(doc, 'div', 'log-table-wrap');
-  const more = button(doc, 'Pokaż więcej', 'log-more');
-  recent.append(make(doc, 'h3', undefined, 'Ostatnie maskowania'), tableWrap, more);
+  const more = button(doc, texts.more, 'log-more');
+  recent.append(make(doc, 'h3', undefined, texts.recent), tableWrap, more);
 
   panel.replaceChildren(
-    ...heading(
-      doc,
-      'Dziennik maskowania',
-      'Kiedy, na jakiej stronie i ile danych jakiego rodzaju zamaskowano, ręcznie albo ' +
-        'automatycznie. Dziennik nie zawiera treści ani samych danych i zostaje na tym komputerze.',
-    ),
+    ...heading(doc, texts.title, texts.hint),
     disabledNote,
     empty,
     summary,
@@ -158,11 +150,12 @@ function renderLog(ui: LogUi, log: readonly LogEntry[], shown: number): void {
     for (const part of [ui.summary, ui.breakdown, ui.tableWrap]) part.replaceChildren();
     return;
   }
+  const texts = t().detection.log;
   const totals = summarize(log);
   ui.summary.replaceChildren(summaryStats(doc, totals));
   ui.breakdown.replaceChildren(
-    rankList(doc, 'Najczęstsze kategorie', totals.categories, categoryName, TOP_CATEGORIES),
-    rankList(doc, 'Strony (liczba maskowań)', totals.sites, (host) => host),
+    rankList(doc, texts.topCategories, totals.categories, categoryName, TOP_CATEGORIES),
+    rankList(doc, texts.sites, totals.sites, (host) => host),
   );
   ui.tableWrap.replaceChildren(entriesTable(doc, log.slice(-shown).reverse()));
   ui.more.hidden = log.length <= shown;
@@ -199,7 +192,7 @@ export async function mountLog(panel: HTMLElement, deps?: Partial<LogTabDeps>): 
         render();
       })
       .catch(() => {
-        ui.error.textContent = 'Nie udało się wyczyścić dziennika.';
+        ui.error.textContent = t().detection.log.clearError;
         ui.error.hidden = false;
       })
       .finally(() => {

@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it } from 'vitest';
 import { button, confirmPrompt } from '~/lib/pages/controls';
+import { setLocale } from '~/lib/i18n';
 
 beforeEach(() => {
   document.body.replaceChildren();
@@ -66,5 +67,21 @@ describe('confirmPrompt', () => {
     expect(prompt.box.hidden).toBe(true);
     expect(trigger.hidden).toBe(false);
     expect(document.activeElement).toBe(no);
+  });
+});
+
+describe('confirmPrompt in English', () => {
+  it('labels the cancel button in English', () => {
+    setLocale('en');
+    const trigger = button(document, 'Delete');
+    const prompt = confirmPrompt(document, trigger, {
+      question: 'Sure?',
+      yes: 'Yes',
+      yesClass: 'y',
+    });
+    expect(Array.from(prompt.box.querySelectorAll('button'), (b) => b.textContent)).toEqual([
+      'Yes',
+      'Cancel',
+    ]);
   });
 });

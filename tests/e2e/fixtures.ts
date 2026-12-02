@@ -20,12 +20,18 @@ export interface LaunchOptions {
   args?: string[];
   /** Unpacked extension to load; the e2e build when empty. */
   extensionPath?: string;
+  /**
+   * The language setting AInonim starts with. Polish by default, as the tests check the Polish
+   * texts; `auto` leaves the setting unset, so AInonim follows Chromium's UI language (English in
+   * the test browser, which ignores --lang).
+   */
+  language?: 'pl' | 'en' | 'auto';
 }
 
 export async function launchWithExtension(options: LaunchOptions = {}): Promise<BrowserContext> {
   const extension = options.extensionPath ?? EXTENSION_PATH;
   // The "chromium" channel runs the new headless mode, which supports extensions.
-  return chromium.launchPersistentContext(options.userDataDir ?? '', {
+  const context = await chromium.launchPersistentContext(options.userDataDir ?? '', {
     channel: 'chromium',
     args: [
       `--disable-extensions-except=${extension}`,
@@ -35,6 +41,21 @@ export async function launchWithExtension(options: LaunchOptions = {}): Promise<
       ...(options.args ?? []),
     ],
   });
+  const language = options.language ?? 'pl';
+  if (language !== 'auto') {
+    const worker = await serviceWorker(context);
+    await worker.evaluate(
+      (value) =>
+        (globalThis as unknown as SyncStorage).chrome.storage.sync.set({ language: value }),
+      language,
+    );
+  }
+  return context;
+}
+
+/** The part of chrome.* that launchWithExtension calls inside the service worker. */
+interface SyncStorage {
+  chrome: { storage: { sync: { set: (items: Record<string, unknown>) => Promise<void> } } };
 }
 
 type PageRequest =

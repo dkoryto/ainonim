@@ -9,8 +9,10 @@ import {
   setChatDisplay,
   setMaskingMode,
   setSiteLevel,
+  setLanguage,
   setSiteScope,
 } from '~/lib/settings';
+import { locale } from '~/lib/i18n';
 import { adapterFor } from '~/lib/sites';
 import type { AnalyzeResponse } from '~/lib/shared/messages';
 import type { MaskingOptions } from '~/lib/content/masking';
@@ -126,6 +128,22 @@ afterEach(() => {
 });
 
 describe('runContentScript', () => {
+  it('loads the language setting and follows it until invalidated', async () => {
+    await setLanguage('en');
+    const invalidate = run();
+    await flush();
+    expect(locale()).toBe('en');
+
+    await setLanguage('pl');
+    await flush();
+    expect(locale()).toBe('pl');
+
+    invalidate();
+    await setLanguage('en');
+    await flush();
+    expect(locale()).toBe('pl');
+  });
+
   it('starts on a page within the scope', async () => {
     run();
     await flush();

@@ -3,28 +3,75 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>AInonim – ustawienia</title>
+    <title data-i18n="options.pageTitle">AInonim – ustawienia</title>
     <meta name="manifest.open_in_tab" content="true" />
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
     <header class="page-header">
       <h1>AInonim</h1>
-      <p class="subtitle">Ustawienia</p>
+      <p class="subtitle" data-i18n="options.subtitle">Ustawienia</p>
     </header>
-    <nav class="tabs" role="tablist" aria-label="Ustawienia">
-      <button type="button" role="tab" id="tab-general" aria-controls="panel-general">
+    <nav
+      class="tabs"
+      role="tablist"
+      aria-label="Ustawienia"
+      data-i18n-aria-label="options.tabs.label"
+    >
+      <button
+        type="button"
+        role="tab"
+        id="tab-general"
+        aria-controls="panel-general"
+        data-i18n="options.tabs.general"
+      >
         Ogólne
       </button>
-      <button type="button" role="tab" id="tab-sites" aria-controls="panel-sites">Strony</button>
-      <button type="button" role="tab" id="tab-categories" aria-controls="panel-categories">
+      <button
+        type="button"
+        role="tab"
+        id="tab-sites"
+        aria-controls="panel-sites"
+        data-i18n="options.tabs.sites"
+      >
+        Strony
+      </button>
+      <button
+        type="button"
+        role="tab"
+        id="tab-categories"
+        aria-controls="panel-categories"
+        data-i18n="options.tabs.categories"
+      >
         Kategorie
       </button>
-      <button type="button" role="tab" id="tab-words" aria-controls="panel-words">
+      <button
+        type="button"
+        role="tab"
+        id="tab-words"
+        aria-controls="panel-words"
+        data-i18n="options.tabs.words"
+      >
         Własne słowa
       </button>
-      <button type="button" role="tab" id="tab-log" aria-controls="panel-log">Dziennik</button>
-      <button type="button" role="tab" id="tab-about" aria-controls="panel-about">O autorze</button>
+      <button
+        type="button"
+        role="tab"
+        id="tab-log"
+        aria-controls="panel-log"
+        data-i18n="options.tabs.log"
+      >
+        Dziennik
+      </button>
+      <button
+        type="button"
+        role="tab"
+        id="tab-about"
+        aria-controls="panel-about"
+        data-i18n="options.tabs.about"
+      >
+        O autorze
+      </button>
     </nav>
     <main>
       <section id="panel-general" role="tabpanel" aria-labelledby="tab-general"></section>
