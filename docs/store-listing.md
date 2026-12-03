@@ -186,7 +186,7 @@ before it reaches an AI chat. Locally, nothing sent.”), transparent z angielsk
 - [ ] Konto dewelopera Chrome Web Store i jednorazowa opłata rejestracyjna.
 - [ ] Deklaracja „trader / non-trader” (wymóg UE, DSA); jako trader podać dane kontaktowe, które
       będą publiczne.
-- [ ] Kontaktowy e-mail wydawcy (zweryfikowany w panelu): dk@8c.pl, ten sam co w polityce.
+- [ ] Kontaktowy e-mail wydawcy (zweryfikowany w panelu): dariusz@koryto.eu, ten sam co w polityce.
 - [x] Nazwa wydawcy w polityce prywatności: Dariusz Koryto (bez adresu, status non-trader).
 - [x] Włączenie GitHub Pages (Settings → Pages → Source: GitHub Actions); w panelu wpisać adres
       polityki: <https://dkoryto.github.io/ainonim/privacy/>.
