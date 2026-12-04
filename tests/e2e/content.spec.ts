@@ -641,4 +641,99 @@ test.describe('chat site (stand-in for chatgpt.com)', () => {
       await expect(page.locator('ainonim-copy')).toBeHidden();
     });
   });
+
+  test.describe('warns that an attachment is not scanned', () => {
+    const WARNING =
+      'Załączniki (pliki, zrzuty ekranu) nie są sprawdzane ani maskowane przez AInonim.';
+
+    /**
+     * The names of the buttons on the page, from the accessibility tree: the icon sits in a closed
+     * shadow root, which Playwright's locators do not enter, but its name carries the warning.
+     */
+    async function buttonNames(page: Page): Promise<string[]> {
+      const cdp = await page.context().newCDPSession(page);
+      try {
+        const { nodes } = (await cdp.send('Accessibility.getFullAXTree')) as {
+          nodes: { role?: { value?: string }; name?: { value?: string } }[];
+        };
+        return nodes
+          .filter((node) => node.role?.value === 'button')
+          .map((node) => node.name?.value ?? '');
+      } finally {
+        await cdp.detach();
+      }
+    }
+
+    async function expectWarning(page: Page): Promise<void> {
+      await expect(panel(page)).toBeVisible({ timeout: 15_000 });
+      await expect
+        .poll(async () => (await buttonNames(page)).some((name) => name.includes(WARNING)))
+        .toBe(true);
+    }
+
+    /** Fire `type` with a fake PNG in its transfer data, the way a browser does for a file. */
+    async function dispatchWithFile(page: Page, type: 'paste' | 'drop'): Promise<void> {
+      await page.evaluate((type) => {
+        const data = new DataTransfer();
+        data.items.add(new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47])], 'zrzut.png'));
+        const composer = document.querySelector('[data-composer-markdown]');
+        const event =
+          type === 'paste'
+            ? new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true })
+            : new DragEvent('drop', { dataTransfer: data, bubbles: true, cancelable: true });
+        composer?.dispatchEvent(event);
+      }, type);
+    }
+
+    test('after choosing a file in the file input', async ({ context }) => {
+      const page = await context.newPage();
+      await page.goto('https://chatgpt.com/c/test-attach-input');
+      await expect(panel(page)).toHaveCount(0);
+
+      await page.getByLabel('Dodaj pliki').setInputFiles({
+        name: 'umowa.pdf',
+        mimeType: 'application/pdf',
+        buffer: Buffer.from('%PDF-1.4 Jan Kowalski'),
+      });
+
+      await expectWarning(page);
+    });
+
+    test('after pasting an image', async ({ context }) => {
+      const page = await context.newPage();
+      await page.goto('https://chatgpt.com/c/test-attach-paste');
+
+      await dispatchWithFile(page, 'paste');
+
+      await expectWarning(page);
+    });
+
+    test('after dropping a file', async ({ context }) => {
+      const page = await context.newPage();
+      await page.goto('https://chatgpt.com/c/test-attach-drop');
+
+      await dispatchWithFile(page, 'drop');
+
+      await expectWarning(page);
+    });
+
+    test('not after pasting plain text', async ({ context }) => {
+      const page = await context.newPage();
+      await page.goto('https://chatgpt.com/c/test-attach-text');
+      const composer = page.getByRole('textbox', { name: 'Zapytaj ChatGPT' });
+
+      await composer.click();
+      await page.evaluate(() => {
+        const data = new DataTransfer();
+        data.setData('text/plain', 'Dzień dobry');
+        document
+          .querySelector('[data-composer-markdown]')
+          ?.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true }));
+      });
+
+      await page.waitForTimeout(1_000);
+      await expect(panel(page)).toHaveCount(0);
+      expect((await buttonNames(page)).some((name) => name.includes(WARNING))).toBe(false);
+    });
+  });
 });

@@ -22,6 +22,8 @@ export default area(
         'Nie wysłano: nie udało się zamaskować danych (analiza nie powiodła się albo trwała ' +
         'za długo). ' +
         `Wyślij ponownie w ciągu ${String(seconds)} s, aby wysłać tekst bez maskowania.`,
+      attachmentWarning:
+        'Załączniki (pliki, zrzuty ekranu) nie są sprawdzane ani maskowane przez AInonim.',
       maskHint: 'Zamaskuj zaznaczone dane osobowe w tym polu',
       mask: (count: number) => `Zamaskuj zaznaczone (${String(count)})`,
       revert: 'Cofnij',
@@ -66,6 +68,7 @@ export default area(
       sendBlocked: (seconds: number) =>
         'Not sent: the data could not be masked (the analysis failed or took too long). ' +
         `Send again within ${String(seconds)} s to send the text unmasked.`,
+      attachmentWarning: 'Attachments (files, screenshots) are not scanned or masked by AInonim.',
       maskHint: 'Mask the selected personal data in this field',
       mask: (count: number) => `Mask selected (${String(count)})`,
       revert: 'Undo',

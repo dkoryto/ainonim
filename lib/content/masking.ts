@@ -75,6 +75,8 @@ export interface MaskingSession {
   maskForSend(field: EditableField, timeoutMs: number): Promise<SendOutcome>;
   /** Tell at the field that a send was held back; another send within `retryMs` goes as is. */
   showSendBlocked(field: EditableField, retryMs: number): void;
+  /** Warn at the field that an attached file or image is not scanned by AInonim. */
+  showAttachmentWarning(field: EditableField): void;
   /** The category defaults changed: list the values found so far with the new ones. */
   refreshDefaults(): void;
 }
@@ -142,6 +144,12 @@ export function startMasking(options: MaskingOptions): MaskingSession {
       const state = stateOf(fields, field);
       state.notice = { value: { kind: 'send-blocked', retryMs }, forText: readText(field) };
       if (state.status === 'idle') state.status = 'failed';
+      ctx.render(field, state);
+    },
+    showAttachmentWarning(field) {
+      if (stopped) return;
+      const state = stateOf(fields, field);
+      state.notice = { value: { kind: 'attachment-warning' }, forText: readText(field) };
       ctx.render(field, state);
     },
     refreshDefaults() {

@@ -5,10 +5,14 @@ wersje: [SemVer](https://semver.org/lang/pl/).
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-03
+
 ### Zmienione
 
 - Narzędzia: typy sprawdza TypeScript 7 (natywny kompilator, kilka razy szybszy); ESLint dalej
   korzysta z TypeScript 6, bo typescript-eslint nie obsługuje jeszcze wersji 7.
+- Odświeżone polskie zrzuty ekranu, transparent i wideo do sklepu.
+- Pierwsze wydanie wysyłane do Chrome Web Store automatycznie przez GitHub Actions.
 
 ## [0.7.0] - 2026-12-02
 
@@ -352,7 +356,8 @@ Pierwsza wersja (MVP).
 - Mapowania znacznik → oryginał tylko w pamięci sesji service workera, z kontrolą dostępu per strona.
 - Testy jednostkowe i e2e, w tym test, że dane nie opuszczają przeglądarki; CI na GitHub Actions.
 
-[Unreleased]: https://github.com/dkoryto/ainonim/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/dkoryto/ainonim/compare/v0.7.1...HEAD
+[0.7.1]: https://github.com/dkoryto/ainonim/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/dkoryto/ainonim/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/dkoryto/ainonim/compare/v0.5.3...v0.6.0
 [0.5.3]: https://github.com/dkoryto/ainonim/compare/v0.5.2...v0.5.3

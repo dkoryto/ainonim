@@ -709,4 +709,30 @@ describe('automatic masking', () => {
     badge.update({ status: 'failed', items: [], revert: 'none' });
     expect(notice.hidden).toBe(true);
   });
+
+  it('opens the panel on an attachment warning even when the field is idle', () => {
+    const badge = createBadge(textarea(), options());
+    badge.update({
+      status: 'idle',
+      items: [],
+      revert: 'none',
+      notice: { kind: 'attachment-warning' },
+    });
+    flushFrames();
+
+    expect(isShown(iconHost())).toBe(true);
+    expect(badge.isOpen()).toBe(true);
+    expect(icon(badge).classList.contains('failed')).toBe(true);
+    expect(part(badge, '.note').hidden).toBe(true);
+    const notice = part(badge, '.notice');
+    expect(notice.hidden).toBe(false);
+    expect(notice.classList.contains('blocked')).toBe(true);
+    expect(notice.textContent).toBe(
+      'Załączniki (pliki, zrzuty ekranu) nie są sprawdzane ani maskowane przez AInonim.',
+    );
+
+    badge.update({ status: 'idle', items: [], revert: 'none' });
+    expect(badge.isOpen()).toBe(false);
+    expect(isShown(iconHost())).toBe(false);
+  });
 });
