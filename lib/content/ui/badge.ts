@@ -67,6 +67,12 @@ function mount() {
   };
 }
 
+const hasContent = (state: BadgeState): boolean =>
+  state.status !== 'idle' || state.notice !== undefined;
+
+const shouldAutoOpen = (notice: BadgeState['notice']): boolean =>
+  notice?.kind === 'send-blocked' || notice?.kind === 'attachment-warning';
+
 export function createBadge(field: EditableField, options: BadgeOptions): Badge {
   const { host, root, iconHost, iconRoot, icon, view } = mount();
   let state: BadgeState = { status: 'idle', items: [], revert: 'none' };
@@ -86,7 +92,7 @@ export function createBadge(field: EditableField, options: BadgeOptions): Badge 
   const place = (): void => {
     frame = null;
     if (destroyed) return;
-    const shown = state.status !== 'idle' && onScreen;
+    const shown = hasContent(state) && onScreen;
     // takeFocusRequest only when the panel is on screen: a hidden one keeps the request.
     if (
       placeHosts(field, { host, iconHost }, shown, opener.isOpen()) &&
@@ -124,14 +130,14 @@ export function createBadge(field: EditableField, options: BadgeOptions): Badge 
       const previousNotice = state.notice;
       state = next;
       rows.show(next.items);
-      if (next.status === 'idle') setOpen(false);
-      // A held-back send needs the user's decision, so its explanation opens by itself.
-      if (next.notice?.kind === 'send-blocked' && previousNotice?.kind !== 'send-blocked') {
+      if (!hasContent(next)) setOpen(false);
+      // Warnings (held-back send or unscanned attachment) need attention, so they open by themselves.
+      if (shouldAutoOpen(next.notice) && next.notice?.kind !== previousNotice?.kind) {
         setOpen(true);
       }
       refresh();
       if (next.status === 'done' && rows.size() > 0) options.onSelectionChange?.(rows.selected());
-      if (next.status === 'idle') hide(iconHost);
+      if (!hasContent(next)) hide(iconHost);
       schedule();
     },
     setOpen,

@@ -12,6 +12,7 @@ import {
   restoreText,
 } from './client';
 import { type Conversation, trackConversation } from './conversation';
+import { watchAttachments } from './attachment-warn';
 import { interceptSends } from './auto-mask';
 import { type MaskingSession, startMasking } from './masking';
 import { logMasking } from './log-client';
@@ -185,6 +186,13 @@ export function startOnPage(adapter: SiteAdapter | null): () => void {
     masking,
     isActive: () => settings.mode() !== 'manual',
   });
+  const stopAttachments = watchAttachments({
+    doc: document,
+    adapter,
+    onAttachment: (field) => {
+      masking.showAttachmentWarning(field);
+    },
+  });
   // The popup deleted stored mappings: drop this tab's copy if its conversation was among them.
   const onNotice = (message: unknown, sender: { id?: string }): undefined => {
     if (sender.id === browser.runtime.id && isMappingsChangedNotice(message)) conversation.reload();
@@ -193,6 +201,7 @@ export function startOnPage(adapter: SiteAdapter | null): () => void {
   return () => {
     browser.runtime.onMessage.removeListener(onNotice);
     stopDisplay();
+    stopAttachments();
     stopAutoMask();
     stopMasking();
     stopMessages();

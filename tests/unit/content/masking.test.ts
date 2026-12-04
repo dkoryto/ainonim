@@ -857,4 +857,30 @@ describe('before a send', () => {
       expect(badges).toEqual([]);
     });
   });
+
+  describe('showAttachmentWarning', () => {
+    it('shows the warning at an idle field and drops it once the text changes', async () => {
+      start();
+      const field = textarea();
+
+      session.showAttachmentWarning(field);
+
+      expect(lastState()).toMatchObject({
+        status: 'idle',
+        notice: { kind: 'attachment-warning' },
+      });
+
+      await type(field, 'Cześć');
+      expect(lastState()?.notice).toBeUndefined();
+    });
+
+    it('shows nothing once stopped', () => {
+      start();
+      stop?.();
+
+      session.showAttachmentWarning(textarea());
+
+      expect(badges).toEqual([]);
+    });
+  });
 });

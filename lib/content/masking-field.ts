@@ -101,7 +101,7 @@ export function renderField(
   state: FieldState,
   actions: { mask: (choices: readonly MaskChoice[]) => void; revert: () => void },
 ): void {
-  if (!state.badge && state.status === 'idle') return;
+  if (!state.badge && state.status === 'idle' && !state.notice) return;
   state.badge ??= createBadge(field, {
     onMask: actions.mask,
     onRevert: actions.revert,
