@@ -31,18 +31,23 @@ function noteFor(status: BadgeStatus): string {
   return status === 'done' ? panel.clear : panel.failed;
 }
 
-/** The line about sending shown at the top of the panel and in the icon's title. */
+/** The line shown at the top of the panel and in the icon's title. */
 export function noticeText(notice: BadgeNotice): string {
   const panel = t().content.panel;
   if (notice.kind === 'auto-masked') return panel.autoMasked(notice.count);
+  if (notice.kind === 'attachment-warning') return panel.attachmentWarning;
   return panel.sendBlocked(Math.round(notice.retryMs / 1000));
+}
+
+function isWarningNotice(notice: BadgeNotice | undefined): boolean {
+  return notice?.kind === 'send-blocked' || notice?.kind === 'attachment-warning';
 }
 
 function iconStateOf(status: BadgeStatus, rows: number, notice?: BadgeNotice): IconState {
   if (status === 'done' && rows > 0) return { kind: 'found', count: rows };
   // The masked text is analysed again after the write; meanwhile the icon tells what happened.
   if (notice?.kind === 'auto-masked') return { kind: 'masked', count: notice.count };
-  if (notice?.kind === 'send-blocked') return { kind: 'failed' };
+  if (isWarningNotice(notice)) return { kind: 'failed' };
   if (status === 'done') return { kind: 'clear' };
   return { kind: status === 'failed' ? 'failed' : 'analysing' };
 }
@@ -90,16 +95,15 @@ export function renderState(
   view.revertButton.title = state.revert === 'stale' ? texts.revertStale : texts.revertReady;
   view.count.textContent = String(rows);
   view.list.hidden = rows === 0;
-  view.note.hidden = rows > 0;
-  view.note.textContent = noteFor(state.status);
+  const noteText = noteFor(state.status);
+  view.note.hidden = rows > 0 || noteText === '';
+  view.note.textContent = noteText;
   const notice = state.notice ? noticeText(state.notice) : '';
+  const warning = isWarningNotice(state.notice);
   view.noticeLine.hidden = notice === '';
   view.noticeLine.textContent = notice;
-  view.noticeLine.classList.toggle('blocked', state.notice?.kind === 'send-blocked');
-  // The masked icon already names the automatic masking; a held-back send needs the whole note.
-  icon.set(
-    iconStateOf(state.status, rows, state.notice),
-    state.notice?.kind === 'send-blocked' ? notice : undefined,
-  );
+  view.noticeLine.classList.toggle('blocked', warning);
+  // The masked icon already names the automatic masking; warnings need the whole note.
+  icon.set(iconStateOf(state.status, rows, state.notice), warning ? notice : undefined);
   icon.button.setAttribute('aria-expanded', String(open));
 }
