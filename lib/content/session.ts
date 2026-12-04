@@ -16,6 +16,7 @@ import { interceptSends } from './auto-mask';
 import { type MaskingSession, startMasking } from './masking';
 import { logMasking } from './log-client';
 import { type AnalyzeResponse, isMappingsChangedNotice } from '~/lib/shared/messages';
+import { watchCopyButton } from './restore/copy-button';
 import { observeMessages } from './restore/observer';
 import { createDeclensionCache, findTokens } from '~/lib/shared/tokens';
 import {
@@ -150,9 +151,16 @@ export function startOnPage(adapter: SiteAdapter | null): () => void {
     },
   });
   let display: ChatDisplay = DEFAULT_CHAT_DISPLAY;
+  const declensions = createDeclensionCache(declineToken);
   const stopMessages = observeMessages(adapter, document, () => conversation.mapping(), {
-    declensions: createDeclensionCache(declineToken),
+    declensions,
     peek: () => display === 'peek',
+  });
+  const stopCopyButton = watchCopyButton({
+    doc: document,
+    adapter,
+    getMapping: () => conversation.mapping(),
+    decline: declensions.decline,
   });
   refresh = () => {
     stopMessages.refresh();
@@ -193,6 +201,7 @@ export function startOnPage(adapter: SiteAdapter | null): () => void {
   return () => {
     browser.runtime.onMessage.removeListener(onNotice);
     stopDisplay();
+    stopCopyButton();
     stopAutoMask();
     stopMasking();
     stopMessages();

@@ -588,4 +588,57 @@ test.describe('chat site (stand-in for chatgpt.com)', () => {
 
     await expect(page.locator('#sent-log li')).toHaveText([ORIGINAL]);
   });
+
+  test.describe('"Kopiuj z oryginałami" on a restored answer', () => {
+    async function copyFromAnswer(page: Page, answer: Locator): Promise<string> {
+      await answer.hover();
+      const copy = page.locator('ainonim-copy');
+      await expect(copy).toBeVisible();
+      await copy.click();
+      return page.evaluate(() => navigator.clipboard.readText());
+    }
+
+    test.beforeEach(async ({ context }) => {
+      await context.grantPermissions(['clipboard-read', 'clipboard-write'], {
+        origin: 'https://chatgpt.com',
+      });
+    });
+
+    test('copies the answer with the originals, declined ones too', async ({ context }) => {
+      const page = await context.newPage();
+      await page.goto('https://chatgpt.com/c/test-copy');
+      await maskInComposer(page);
+      const answer = await streamAnswer(page, ['Dzień dobry, <OSOBA_1>! Witaj, <OSOBA_1:wołacz>.']);
+      await expect(answer).toHaveText('Dzień dobry, Jan Kowalski! Witaj, Janie Kowalski.');
+
+      expect(await copyFromAnswer(page, answer)).toBe(
+        'Dzień dobry, Jan Kowalski! Witaj, Janie Kowalski.',
+      );
+    });
+
+    test('copies the originals with the "Znaczniki" display, which keeps tokens on screen', async ({
+      context,
+    }) => {
+      const page = await context.newPage();
+      await page.goto('https://chatgpt.com/c/test-copy-peek');
+      await maskInComposer(page);
+      const answer = await streamAnswer(page, ['Dzień dobry, <OSOBA_1>!']);
+      const worker = await serviceWorker(context);
+      await worker.evaluate(() => chrome.storage.sync.set({ chatDisplay: 'peek' }));
+      await expect(answer).toHaveText('Dzień dobry, <OSOBA_1>!');
+
+      expect(await copyFromAnswer(page, answer)).toBe('Dzień dobry, Jan Kowalski!');
+    });
+
+    test('is not offered on an answer without restored values', async ({ context }) => {
+      const page = await context.newPage();
+      await page.goto('https://chatgpt.com/c/test-copy-none');
+      await maskInComposer(page);
+      const answer = await streamAnswer(page, ['Dzień dobry!']);
+
+      await answer.hover();
+      await page.waitForTimeout(500);
+      await expect(page.locator('ainonim-copy')).toBeHidden();
+    });
+  });
 });
