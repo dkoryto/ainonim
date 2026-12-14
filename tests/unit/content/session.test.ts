@@ -144,6 +144,42 @@ describe('runContentScript', () => {
     expect(locale()).toBe('pl');
   });
 
+  it('starts the page again in the new language, so nothing drawn keeps the old one', async () => {
+    await setLanguage('pl');
+    await setSiteScope('all');
+    run();
+    await flush();
+    expect(mocks.startMasking).toHaveBeenCalledTimes(1);
+
+    await setLanguage('en');
+    await flush();
+    expect(mocks.stopMasking).toHaveBeenCalledTimes(1);
+    expect(mocks.startMasking).toHaveBeenCalledTimes(2);
+
+    // A setting that resolves to the same locale changes nothing on the page.
+    await setLanguage('en');
+    await flush();
+    expect(mocks.startMasking).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not start an off page when the language changes, nor after invalidation', async () => {
+    await setLanguage('pl');
+    await setSiteScope('list');
+    const invalidate = run();
+    await flush();
+
+    await setLanguage('en');
+    await flush();
+    expect(mocks.startMasking).not.toHaveBeenCalled();
+
+    await setSiteScope('all');
+    await flush();
+    invalidate();
+    await setLanguage('pl');
+    await flush();
+    expect(mocks.startMasking).toHaveBeenCalledTimes(1);
+  });
+
   it('starts on a page within the scope', async () => {
     await setSiteScope('all');
     run();
