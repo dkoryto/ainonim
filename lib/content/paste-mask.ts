@@ -3,9 +3,12 @@
 // session puts the text there with its values masked. The page never sees the pasted original.
 //
 // If the analysis fails or takes too long, nothing is pasted and the field says so; a paste into
-// the same field within RETRY_WINDOW_MS then goes through unmasked, so the user decides.
-// Pastes that carry files are left to the page (attachment-warn.ts warns about them), and so are
-// the untrusted paste events this extension dispatches itself when it writes into an editor.
+// the same field within RETRY_WINDOW_MS then goes through unmasked, so the user decides. A field
+// that refuses the masked text offers no such way: the page could refuse on purpose.
+// A paste with text and files (a copy from Word or Excel carries a picture of the text) goes in
+// as its masked text alone, as the picture shows the same data; a paste of files only is left to
+// the page (attachment-warn.ts warns about it), and so are the untrusted paste events this
+// extension dispatches itself when it writes into an editor.
 //
 // Privacy rule for this file: nothing of the pasted text is logged.
 
@@ -29,7 +32,7 @@ export interface PasteMaskOptions {
 /** The plain text a paste carries, or null when it is not one this module masks. */
 function pastedText(event: ClipboardEvent): string | null {
   const data = event.clipboardData;
-  if (!data || data.files.length > 0) return null;
+  if (!data) return null;
   const text = data.getData('text/plain');
   return text.trim() === '' ? null : text;
 }
@@ -50,7 +53,9 @@ export function interceptPastes(options: PasteMaskOptions): () => void {
 
   const mask = async (field: EditableField, text: string): Promise<void> => {
     const outcome = await masking.maskPaste(field, text, timeoutMs).catch(() => null);
-    if (outcome === null || outcome.kind === 'failed') {
+    if (outcome?.kind === 'failed' && outcome.reason === 'write') {
+      masking.showPasteBlocked(field, 0);
+    } else if (outcome === null || outcome.kind === 'failed') {
       pass = { field, until: now() + retryMs };
       masking.showPasteBlocked(field, retryMs);
     }

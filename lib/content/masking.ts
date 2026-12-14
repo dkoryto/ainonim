@@ -81,7 +81,10 @@ export interface MaskingSession {
    * say. Waits for its analysis for at most `timeoutMs`; on failure puts nothing there.
    */
   maskPaste(field: EditableField, text: string, timeoutMs: number): Promise<SendOutcome>;
-  /** Tell at the field that a paste was held back; another paste within `retryMs` goes as is. */
+  /**
+   * Tell at the field that a paste was held back; another paste within `retryMs` goes as is.
+   * `retryMs` 0: the field refused the masked text, and no paste goes as is.
+   */
   showPasteBlocked(field: EditableField, retryMs: number): void;
   /** Warn at the field that an attached file or image is not scanned by AInonim. */
   showAttachmentWarning(field: EditableField): void;

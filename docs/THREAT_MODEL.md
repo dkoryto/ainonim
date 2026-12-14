@@ -122,9 +122,12 @@ kategorii, a wynik trafia w miejsce kursora; strona widzi tylko tekst zamaskowan
   przed stroną celowo przechwytującą wklejenia.
 - Gdy analiza się nie uda albo potrwa dłużej niż 10 s, nic nie zostaje wklejone, a pole o tym
   informuje. Ponowne wklejenie do tego samego pola w ciągu 5 s przechodzi bez maskowania: to
-  świadoma decyzja użytkownika, jak przy wstrzymanej wysyłce.
-- Wklejenia z plikami (obrazy, załączniki) nie są zatrzymywane; dotyczy ich ostrzeżenie o
-  załącznikach. Pola haseł i pola wykluczone nie są dotykane.
+  świadoma decyzja użytkownika, jak przy wstrzymanej wysyłce. Gdy pole nie przyjmie zamaskowanego
+  tekstu, takiej drogi nie ma, bo odrzucenie może wymusić sama strona.
+- Wklejenie z tekstem i plikiem (kopia z Worda czy Excela niesie też obraz tekstu) trafia do pola
+  jako sam zamaskowany tekst, bez pliku: obraz pokazuje te same dane. Wklejenia samych plików
+  (obrazy, załączniki) nie są zatrzymywane; dotyczy ich ostrzeżenie o załącznikach. Pola haseł i
+  pola wykluczone nie są dotykane.
 - Tekst jest wklejany jako zwykły tekst (bez formatowania). W edytorach (ProseMirror, Lexical,
   Quill) trafia przez ich własną obsługę wklejania, jako zdarzenie bez `isTrusted`; strona może je
   odróżnić od wklejenia użytkownika.

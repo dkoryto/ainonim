@@ -36,7 +36,11 @@ export function noticeText(notice: BadgeNotice): string {
   const panel = t().content.panel;
   if (notice.kind === 'auto-masked') return panel.autoMasked(notice.count);
   if (notice.kind === 'attachment-warning') return panel.attachmentWarning;
-  if (notice.kind === 'paste-blocked') return panel.pasteBlocked(Math.round(notice.retryMs / 1000));
+  if (notice.kind === 'paste-blocked') {
+    return notice.retryMs > 0
+      ? panel.pasteBlocked(Math.round(notice.retryMs / 1000))
+      : panel.pasteRefused;
+  }
   return panel.sendBlocked(Math.round(notice.retryMs / 1000));
 }
 

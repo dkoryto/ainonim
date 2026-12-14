@@ -95,7 +95,7 @@ describe('interceptPastes', () => {
   });
 
   it.each([
-    ['a paste with a file', { file: true }, 'Jan'],
+    ['a paste of a file alone', { file: true }, ''],
     ['a paste of blank text', {}, '  \n'],
     ['the untrusted paste the extension dispatches when it writes', { trusted: false }, 'Jan'],
   ])('lets %s through', (_name, options, text) => {
@@ -132,6 +132,23 @@ describe('interceptPastes', () => {
     expect(paste(field, 'Jan').defaultPrevented).toBe(false);
     expect(pageSaw).toEqual(['Jan']);
     expect(paste(field, 'Jan').defaultPrevented).toBe(true);
+  });
+
+  it('masks the text of a paste that also carries a file, as a copy from Word or Excel does', async () => {
+    start();
+    expect(paste(field, 'Jan Kowalski', { file: true }).defaultPrevented).toBe(true);
+    await flush();
+    expect(maskPaste).toHaveBeenCalledWith(field, 'Jan Kowalski', 1000);
+  });
+
+  it('offers no unmasked paste when the field refused the masked text', async () => {
+    maskPaste.mockResolvedValue({ kind: 'failed', reason: 'write' });
+    start();
+    paste(field, 'Jan');
+    await flush();
+    expect(showPasteBlocked).toHaveBeenCalledWith(field, 0);
+    expect(paste(field, 'Jan').defaultPrevented).toBe(true);
+    expect(pageSaw).toEqual([]);
   });
 
   it('does not let a paste through once the retry window has passed', async () => {

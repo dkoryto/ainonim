@@ -35,7 +35,8 @@ export type RevertState = 'none' | 'ready' | 'stale';
 /**
  * A message shown at the top of the panel: `auto-masked` after automatic masking masked `count`
  * values before a send; `send-blocked` when it held a send back because the analysis failed;
- * `paste-blocked` when it held a paste back for the same reason;
+ * `paste-blocked` when it held a paste back for the same reason, or (`retryMs` 0) because the
+ * field refused the masked text;
  * `attachment-warning` when the user attached a file or image that AInonim cannot scan.
  */
 export type BadgeNotice =

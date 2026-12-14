@@ -26,6 +26,9 @@ export default area(
         'Nie wklejono: nie udało się zamaskować danych (analiza nie powiodła się albo trwała ' +
         'za długo). ' +
         `Wklej ponownie w ciągu ${String(seconds)} s, aby wkleić tekst bez maskowania.`,
+      pasteRefused:
+        'Nie wklejono: pole nie przyjęło zamaskowanego tekstu. Wklej go w innym miejscu albo ' +
+        'wyłącz „Maskuj przy wklejaniu”.',
       attachmentWarning:
         'Załączniki (pliki, zrzuty ekranu) nie są sprawdzane ani maskowane przez AInonim.',
       maskHint: 'Zamaskuj zaznaczone dane osobowe w tym polu',
@@ -75,6 +78,9 @@ export default area(
       pasteBlocked: (seconds: number) =>
         'Not pasted: the data could not be masked (the analysis failed or took too long). ' +
         `Paste again within ${String(seconds)} s to paste the text unmasked.`,
+      pasteRefused:
+        'Not pasted: the field did not accept the masked text. Paste it elsewhere or turn off ' +
+        '“Mask on paste”.',
       attachmentWarning: 'Attachments (files, screenshots) are not scanned or masked by AInonim.',
       maskHint: 'Mask the selected personal data in this field',
       mask: (count: number) => `Mask selected (${String(count)})`,

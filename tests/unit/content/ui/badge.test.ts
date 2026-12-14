@@ -729,6 +729,17 @@ describe('automatic masking', () => {
         'za długo). ' +
         'Wklej ponownie w ciągu 5 s, aby wkleić tekst bez maskowania.',
     );
+
+    badge.update({
+      status: 'failed',
+      items: [],
+      revert: 'none',
+      notice: { kind: 'paste-blocked', retryMs: 0 },
+    });
+    expect(notice.textContent).toBe(
+      'Nie wklejono: pole nie przyjęło zamaskowanego tekstu. Wklej go w innym miejscu albo ' +
+        'wyłącz „Maskuj przy wklejaniu”.',
+    );
   });
 
   it('opens the panel on an attachment warning even when the field is idle', () => {
