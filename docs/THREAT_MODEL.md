@@ -108,8 +108,32 @@ Ikona przy polu i panel z listą znalezionych wartości są w zamkniętych shado
 To, co użytkownik wpisuje, strona widzi od razu: skrypty strony mogą czytać pole przy każdym
 naciśnięciu klawisza, zapisywać szkice albo wysyłać tekst do autouzupełniania, zanim AInonim
 cokolwiek pokaże. Maskowanie działa na treść pola w chwili kliknięcia, nie cofa tego, co strona
-już odczytała. Zalecenie: wklejać dane, maskować i dopiero potem pisać dalej, a w razie wątpliwości
-przygotować tekst poza stroną.
+już odczytała. Zalecenie: włączyć „Maskuj przy wklejaniu” albo przygotować tekst poza stroną.
+
+**Maskowanie przy wklejaniu** (opcja w zakładce „Ogólne”, domyślnie wyłączona;
+`lib/content/paste-mask.ts`): zdarzenie `paste` niosące tekst jest zatrzymywane w fazie capture na
+`window`, zanim zobaczą je skrypty strony i edytor (`preventDefault`, `stopImmediatePropagation`).
+Wklejany tekst jest analizowany sam, znalezione dane są zamieniane według domyślnych ustawień
+kategorii, a wynik trafia w miejsce kursora; strona widzi tylko tekst zamaskowany. Ograniczenia:
+
+- Listener rozszerzenia w fazie capture na `window` jest rejestrowany przy starcie skryptu treści,
+  a strona może dodać własny wcześniej (np. skryptem w `<head>`, zanim AInonim się załaduje) i
+  odczytać schowek pierwsza. Zatrzymanie chroni przed typowym autozapisem szkiców i edytorem, nie
+  przed stroną celowo przechwytującą wklejenia.
+- Gdy analiza się nie uda albo potrwa dłużej niż 10 s, nic nie zostaje wklejone, a pole o tym
+  informuje. Ponowne wklejenie do tego samego pola w ciągu 5 s przechodzi bez maskowania: to
+  świadoma decyzja użytkownika, jak przy wstrzymanej wysyłce.
+- Wklejenia z plikami (obrazy, załączniki) nie są zatrzymywane; dotyczy ich ostrzeżenie o
+  załącznikach. Pola haseł i pola wykluczone nie są dotykane.
+- Tekst jest wklejany jako zwykły tekst (bez formatowania). W edytorach (ProseMirror, Lexical,
+  Quill) trafia przez ich własną obsługę wklejania, jako zdarzenie bez `isTrusted`; strona może je
+  odróżnić od wklejenia użytkownika.
+
+**Skrót „Zamaskuj pole”** (manifest `commands`, domyślnie Alt+Shift+M, na macOS Ctrl+Shift+M;
+`lib/background/commands.ts`, `lib/content/mask-command.ts`): naciśnięcie obsługuje Chrome, nie
+strona, więc działa też tam, gdzie strona przechwytuje klawisze. Service worker wysyła do aktywnej
+karty wiadomość bez treści; skrypt treści w ramce z fokusem maskuje pole z fokusem tak jak
+maskowanie przy wysyłce. Skrót nie zmienia tego, co strona odczytała przed jego naciśnięciem.
 
 ### Pisanie bez maskowania
 

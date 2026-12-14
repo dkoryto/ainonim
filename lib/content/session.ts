@@ -14,6 +14,8 @@ import {
 import { type Conversation, trackConversation } from './conversation';
 import { watchAttachments } from './attachment-warn';
 import { interceptSends } from './auto-mask';
+import { interceptPastes } from './paste-mask';
+import { watchMaskCommand } from './mask-command';
 import { type MaskingSession, startMasking } from './masking';
 import { logMasking } from './log-client';
 import { type AnalyzeResponse, isMappingsChangedNotice } from '~/lib/shared/messages';
@@ -25,15 +27,18 @@ import {
   type ChatDisplay,
   DEFAULT_CHAT_DISPLAY,
   DEFAULT_MASKING_MODE,
+  DEFAULT_PASTE_MASK,
   type MaskingMode,
   type SiteLevel,
   categoryModeOf,
   getCategoryModes,
   getChatDisplay,
   getMaskingMode,
+  getPasteMask,
   onCategoryModesChange,
   onChatDisplayChange,
   onMaskingModeChange,
+  onPasteMaskChange,
 } from '~/lib/settings';
 import { watchSiteAccess } from '~/lib/sites/access';
 import { type SiteAdapter, adapterFor } from '~/lib/sites';
@@ -68,6 +73,8 @@ const onMasked = (report: Parameters<typeof logMasking>[0]): void => {
 /** The settings every masking session follows, kept current from storage.sync. */
 interface MaskingSettings {
   mode: () => MaskingMode;
+  /** Whether pastes are masked before the page gets them. */
+  pasteMask: () => boolean;
   defaultMode: (entityType: string) => CategoryMode;
   /** Called after the category defaults changed. */
   onDefaultsChange: (callback: () => void) => void;
@@ -76,6 +83,7 @@ interface MaskingSettings {
 
 function trackMaskingSettings(): MaskingSettings {
   let mode: MaskingMode = DEFAULT_MASKING_MODE;
+  let pasteMask = DEFAULT_PASTE_MASK;
   let modes = new Map<string, CategoryMode>();
   let notify = (): void => undefined;
   const showModes = (next: Map<string, CategoryMode>): void => {
@@ -86,6 +94,14 @@ function trackMaskingSettings(): MaskingSettings {
     mode = next;
   });
   const stopModes = onCategoryModesChange(showModes);
+  const stopPasteMask = onPasteMaskChange((next) => {
+    pasteMask = next;
+  });
+  void getPasteMask()
+    .then((stored) => {
+      pasteMask = stored;
+    })
+    .catch(() => undefined);
   void getMaskingMode()
     .then((stored) => {
       mode = stored;
@@ -96,6 +112,7 @@ function trackMaskingSettings(): MaskingSettings {
     .catch(() => undefined);
   return {
     mode: () => mode,
+    pasteMask: () => pasteMask,
     defaultMode: (entityType) => categoryModeOf(modes, entityType),
     onDefaultsChange: (callback) => {
       notify = callback;
@@ -103,6 +120,7 @@ function trackMaskingSettings(): MaskingSettings {
     stop: () => {
       stopMode();
       stopModes();
+      stopPasteMask();
     },
   };
 }
@@ -120,10 +138,19 @@ function startMaskingWithSettings(
   settings.onDefaultsChange(() => {
     masking.refreshDefaults();
   });
+  const stopPastes = interceptPastes({
+    doc: document,
+    masking,
+    isActive: settings.pasteMask,
+    exclude: options.exclude,
+  });
+  const stopCommand = watchMaskCommand({ doc: document, masking, exclude: options.exclude });
   return {
     masking,
     settings,
     stop: () => {
+      stopPastes();
+      stopCommand();
       settings.stop();
       masking.stop();
     },

@@ -7,6 +7,7 @@ export * from './display';
 export * from './language';
 export * from './log';
 export * from './masking-mode';
+export * from './paste-mask';
 export * from './site-levels';
 export * from './site-patterns';
 export * from './site-scope';

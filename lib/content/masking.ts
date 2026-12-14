@@ -10,7 +10,7 @@ import { type EditableField, readText } from '~/lib/content/fields/text';
 import { watchFields } from '~/lib/content/fields/watch';
 import type { MaskingReport } from '~/lib/shared/log-entries';
 import type { AnalyzeResponse } from '~/lib/shared/messages';
-import type { MaskMode } from '~/lib/content/ui/badge';
+import type { BadgeNotice, MaskMode } from '~/lib/content/ui/badge';
 import { previewText } from './masking-analyse';
 import { itemsOf } from './masking-choices';
 import {
@@ -22,6 +22,7 @@ import {
   stateOf,
   sweepRemovedFields,
 } from './masking-field';
+import { maskPasted } from './masking-paste';
 import { canSendAsIs, maskChecked, maskForSend, maskTyped, revertMask } from './masking-write';
 import { startTypingMask } from './typing-mask';
 
@@ -75,10 +76,26 @@ export interface MaskingSession {
   maskForSend(field: EditableField, timeoutMs: number): Promise<SendOutcome>;
   /** Tell at the field that a send was held back; another send within `retryMs` goes as is. */
   showSendBlocked(field: EditableField, retryMs: number): void;
+  /**
+   * Put the pasted `text` at the caret of `field`, its values masked as the category defaults
+   * say. Waits for its analysis for at most `timeoutMs`; on failure puts nothing there.
+   */
+  maskPaste(field: EditableField, text: string, timeoutMs: number): Promise<SendOutcome>;
+  /** Tell at the field that a paste was held back; another paste within `retryMs` goes as is. */
+  showPasteBlocked(field: EditableField, retryMs: number): void;
   /** Warn at the field that an attached file or image is not scanned by AInonim. */
   showAttachmentWarning(field: EditableField): void;
   /** The category defaults changed: list the values found so far with the new ones. */
   refreshDefaults(): void;
+}
+
+/** Explain at the field why the extension held something back. */
+function showBlocked(ctx: MaskingContext, field: EditableField, notice: BadgeNotice): void {
+  if (ctx.isStopped()) return;
+  const state = stateOf(ctx.fields, field);
+  state.notice = { value: notice, forText: readText(field) };
+  if (state.status === 'idle') state.status = 'failed';
+  ctx.render(field, state);
 }
 
 /** Start watching the page's fields. */
@@ -140,11 +157,11 @@ export function startMasking(options: MaskingOptions): MaskingSession {
     canSendAsIs: (field) => canSendAsIs(ctx, field),
     maskForSend: (field, timeoutMs) => maskForSend(ctx, field, timeoutMs),
     showSendBlocked(field, retryMs) {
-      if (stopped) return;
-      const state = stateOf(fields, field);
-      state.notice = { value: { kind: 'send-blocked', retryMs }, forText: readText(field) };
-      if (state.status === 'idle') state.status = 'failed';
-      ctx.render(field, state);
+      showBlocked(ctx, field, { kind: 'send-blocked', retryMs });
+    },
+    maskPaste: (field, text, timeoutMs) => maskPasted(ctx, field, text, timeoutMs),
+    showPasteBlocked(field, retryMs) {
+      showBlocked(ctx, field, { kind: 'paste-blocked', retryMs });
     },
     showAttachmentWarning(field) {
       if (stopped) return;

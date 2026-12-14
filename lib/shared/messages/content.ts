@@ -64,6 +64,17 @@ export interface MappingsChangedNotice {
   type: 'ainonim/mappings-changed';
 }
 
+/**
+ * Service worker -> content scripts of the active tab, on the keyboard shortcut "Zamaskuj pole"
+ * (manifest `commands`): mask the field that has the focus. It carries nothing else.
+ */
+/** The manifest command (wxt.config.ts) whose shortcut sends MaskFieldCommand. */
+export const MASK_FIELD_COMMAND = 'mask-field';
+
+export interface MaskFieldCommand {
+  type: 'ainonim/mask-field';
+}
+
 export type AnalyzeResponse =
   | {
       id: string;
@@ -106,6 +117,10 @@ export function isContentRequest(value: unknown): value is ContentRequest {
 
 export function isMappingsChangedNotice(value: unknown): value is MappingsChangedNotice {
   return isRecord(value) && value.type === 'ainonim/mappings-changed';
+}
+
+export function isMaskFieldCommand(value: unknown): value is MaskFieldCommand {
+  return isRecord(value) && value.type === 'ainonim/mask-field';
 }
 
 export function isAnalyzeResponse(value: unknown): value is AnalyzeResponse {

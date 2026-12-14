@@ -9,6 +9,7 @@ import {
   isManageRequest,
   isMappingsChangedNotice,
   isMappingsListResponse,
+  isMaskFieldCommand,
   isOffscreenRequest,
   isReadyResponse,
   isRestoreResponse,
@@ -191,6 +192,14 @@ describe('isMappingsChangedNotice', () => {
     expect(isMappingsChangedNotice({ type: 'ainonim/mappings-changed' })).toBe(true);
     expect(isMappingsChangedNotice({ type: 'ainonim/mappings-list', id: '1' })).toBe(false);
     expect(isMappingsChangedNotice('ainonim/mappings-changed')).toBe(false);
+  });
+});
+
+describe('isMaskFieldCommand', () => {
+  it('accepts the command and nothing else', () => {
+    expect(isMaskFieldCommand({ type: 'ainonim/mask-field' })).toBe(true);
+    expect(isMaskFieldCommand({ type: 'ainonim/mappings-changed' })).toBe(false);
+    expect(isMaskFieldCommand(null)).toBe(false);
   });
 });
 

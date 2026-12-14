@@ -13,7 +13,44 @@ export async function replaceFieldText(field: EditableField, text: string): Prom
   return isTextControl(field) ? replaceValue(field, text) : replaceContent(field, text);
 }
 
-function replaceValue(control: HTMLInputElement | HTMLTextAreaElement, text: string): boolean {
+/**
+ * Put `text` where the caret is in `field`, in place of the selected text, as a paste would; the
+ * caret ends after it. Resolves to true when the field took it. In a rich-text editor the text
+ * goes through the editor's own paste handling (a plain-text clipboard event, which the page sees
+ * as untrusted), else through `insertText`.
+ */
+export async function insertAtCaret(field: EditableField, text: string): Promise<boolean> {
+  if (isTextControl(field)) {
+    const value = field.value;
+    const start = field.selectionStart ?? value.length;
+    const end = field.selectionEnd ?? start;
+    const next = value.slice(0, start) + text + value.slice(end);
+    return replaceValue(field, next, start + text.length);
+  }
+  const before = readText(field);
+  field.focus({ preventScroll: true });
+  const selection = field.ownerDocument.getSelection();
+  if (!selection) return false;
+  // The user may have clicked elsewhere while the paste waited: then it goes at the end.
+  if (selection.rangeCount === 0 || !field.contains(selection.anchorNode)) {
+    selection.selectAllChildren(field);
+    selection.collapseToEnd();
+    await settle();
+  }
+  await paste(field, text);
+  await settle();
+  if (readText(field) === before) {
+    exec(field.ownerDocument, 'insertText', text);
+    await settle();
+  }
+  return readText(field) !== before;
+}
+
+function replaceValue(
+  control: HTMLInputElement | HTMLTextAreaElement,
+  text: string,
+  caret = text.length,
+): boolean {
   // React tracks the value through a setter on the element itself. The prototype's setter
   // bypasses that tracker, so React sees a changed value on the input event and keeps it.
   const prototype =
@@ -27,7 +64,7 @@ function replaceValue(control: HTMLInputElement | HTMLTextAreaElement, text: str
   // A value set from a script never fires `change` on blur, so pages listening to it would miss it.
   control.dispatchEvent(new Event('change', { bubbles: true }));
   try {
-    control.setSelectionRange(control.value.length, control.value.length);
+    control.setSelectionRange(caret, caret);
   } catch {
     // Input types without a text selection (email, number) refuse a caret position.
   }

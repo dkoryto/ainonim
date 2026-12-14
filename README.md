@@ -86,6 +86,10 @@ Pełne wideo demonstracyjne (1080p, 56 s, bez dźwięku):
   - _Przy wysyłce_ – w czatach AI Enter albo przycisk wysyłania najpierw maskuje, potem wysyła,
   - _Przy pisaniu_ – pole maskuje się samo po ok. 1,5 s przerwy, na każdej stronie, na której
     AInonim działa.
+- **Maskowanie przy wklejaniu** (opcja, domyślnie wyłączona): wklejany tekst trafia do pola już
+  zamaskowany, strona nie widzi oryginału.
+- **Skrót „Zamaskuj pole”**: Alt+Shift+M (macOS: Ctrl+Shift+M) maskuje pole, w którym piszesz.
+  Skrót zmienisz w `chrome://extensions/shortcuts`.
 - **Czaty AI**: ChatGPT, Claude.ai, Gemini, Grok, Perplexity, Kimi, DeepSeek, Mistral Le Chat,
   Microsoft Copilot i Qwen. Znaczniki są wspólne w obrębie rozmowy, a w odpowiedziach modelu i we
   własnych wysłanych wiadomościach AInonim pokazuje oryginały, także w odmianie
@@ -126,14 +130,14 @@ Okienko wtyczki (ikona na pasku) ma: działanie na bieżącej stronie (Ostrzegaj
 tryb maskowania, sposób pokazywania odpowiedzi (Oryginały / Znaczniki), zapamiętane dane i link
 „Ustawienia”. Strona ustawień ma zakładki:
 
-| Zakładka     | Co ustawia                                                                  |
-| ------------ | --------------------------------------------------------------------------- |
-| Ogólne       | tryb maskowania, wygląd odpowiedzi w czacie, zapisywanie dziennika, język   |
-| Strony       | gdzie działa AInonim (czaty AI / wszędzie / lista), lista wyłączonych stron |
-| Kategorie    | które rodzaje danych wykrywać i czym je domyślnie zastępować                |
-| Własne słowa | lista słów i wzorców do maskowania, eksport i import                        |
-| Dziennik     | podsumowanie i ostatnie maskowania, eksport CSV, raport PDF, czyszczenie    |
-| O autorze    | autor, wersja, ocena i polecenie wtyczki                                    |
+| Zakładka     | Co ustawia                                                                     |
+| ------------ | ------------------------------------------------------------------------------ |
+| Ogólne       | tryb maskowania, maskowanie przy wklejaniu, wygląd odpowiedzi, dziennik, język |
+| Strony       | gdzie działa AInonim (czaty AI / wszędzie / lista), lista wyłączonych stron    |
+| Kategorie    | które rodzaje danych wykrywać i czym je domyślnie zastępować                   |
+| Własne słowa | lista słów i wzorców do maskowania, eksport i import                           |
+| Dziennik     | podsumowanie i ostatnie maskowania, eksport CSV, raport PDF, czyszczenie       |
+| O autorze    | autor, wersja, ocena i polecenie wtyczki                                       |
 
 Ustawienia są w `storage.sync`, więc przy włączonej synchronizacji Chrome przenoszą się na inne
 urządzenia tego samego konta.
@@ -292,7 +296,8 @@ workflow” buduje paczkę z dowolnej gałęzi jako artefakt, bez wydania.
   wysyłce” działa tylko w obsługiwanych czatach i tylko dla Entera i przycisku wysyłania; strona,
   która wysyła inaczej (np. własnym skrótem), nie zostanie zatrzymana. W trybie „Przy pisaniu”
   poza czatami tekst wysłany przed upływem 1,5 s przerwy nie zostanie zamaskowany.
-- Strona widzi treść pola, zanim zostanie zamaskowana.
+- Strona widzi treść pola, zanim zostanie zamaskowana. Wyjątek to wklejanie przy włączonym
+  „Maskuj przy wklejaniu”, o ile strona nie przechwytuje wklejeń, zanim załaduje się AInonim.
 - Przywrócone oryginały są w DOM-ie strony czatu (tekst, atrybuty `title`, legenda przy bloku
   edytora ChatGPT), więc skrypty strony mogą je odczytać. AInonim chroni prompt, nie to, co
   strona wyświetla.

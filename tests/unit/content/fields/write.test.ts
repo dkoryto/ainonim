@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it } from 'vitest';
 import { readText } from '~/lib/content/fields/text';
-import { replaceFieldText } from '~/lib/content/fields/write';
+import { insertAtCaret, replaceFieldText } from '~/lib/content/fields/write';
 
 function control<K extends 'textarea' | 'input'>(tag: K, value = ''): HTMLElementTagNameMap[K] {
   const element = document.createElement(tag);
@@ -194,7 +194,8 @@ function fakeEditor(initial: string, options: EditorOptions = {}): FakeEditor {
     log.push(`paste:${pasted}`);
     if (!options.handlesPaste) return;
     event.preventDefault();
-    edit(() => pasted.split('\n'));
+    const [first = '', ...rest] = pasted.split('\n');
+    edit((current) => [...appendText(current, first), ...rest]);
   });
   render();
   return { root, log };
@@ -283,5 +284,67 @@ describe('replaceFieldText on contenteditable editors', () => {
     expect(ok).toBe(false);
     expect(readText(root)).toBe('Jan Kowalski\nPESEL 50810112354');
     expect(log.some((entry) => entry.startsWith('undo:'))).toBe(false);
+  });
+});
+
+describe('insertAtCaret', () => {
+  afterEach(() => {
+    Reflect.deleteProperty(document, 'execCommand');
+    document.body.replaceChildren();
+  });
+
+  it('puts the text in place of the selection of a textarea, caret after it', async () => {
+    const area = document.createElement('textarea');
+    area.value = 'Dane: XXX, koniec';
+    document.body.append(area);
+    area.setSelectionRange(6, 9);
+    const inputs: string[] = [];
+    area.addEventListener('input', () => inputs.push(area.value));
+
+    expect(await insertAtCaret(area, '<OSOBA_1>')).toBe(true);
+    expect(area.value).toBe('Dane: <OSOBA_1>, koniec');
+    expect(area.selectionStart).toBe(15);
+    expect(area.selectionEnd).toBe(15);
+    expect(inputs).toEqual(['Dane: <OSOBA_1>, koniec']);
+  });
+
+  it('inserts at the caret of an input', async () => {
+    const input = document.createElement('input');
+    input.value = 'ab';
+    document.body.append(input);
+    input.setSelectionRange(1, 1);
+    expect(await insertAtCaret(input, 'X')).toBe(true);
+    expect(input.value).toBe('aXb');
+  });
+
+  it("hands the text to a rich editor's own paste handling, keeping its newlines", async () => {
+    const { root, log } = fakeEditor('Start: ', { handlesPaste: true });
+    root.focus();
+    expect(await insertAtCaret(root, '<OSOBA_1>\ndalej')).toBe(true);
+    expect(readText(root)).toBe('Start: <OSOBA_1>\ndalej');
+    expect(log).toEqual(['paste:<OSOBA_1>\ndalej']);
+  });
+
+  it('types the text with insertText when the editor ignores a paste event', async () => {
+    const { root, log } = fakeEditor('Start: ', { insertTextKeepsNewlines: true });
+    root.focus();
+    expect(await insertAtCaret(root, '<OSOBA_1>')).toBe(true);
+    expect(readText(root)).toBe('Start: <OSOBA_1>');
+    expect(log).toEqual(['paste:<OSOBA_1>', 'insertText:<OSOBA_1>']);
+  });
+
+  it('puts the text at the end when the selection left the editor meanwhile', async () => {
+    const { root } = fakeEditor('Start', { handlesPaste: true });
+    const other = document.createElement('p');
+    other.textContent = 'elsewhere';
+    document.body.append(other);
+    document.getSelection()?.collapse(other, 0);
+    expect(await insertAtCaret(root, ' X')).toBe(true);
+    expect(readText(root)).toBe('Start X');
+  });
+
+  it('reports failure when the editor takes nothing', async () => {
+    const { root } = fakeEditor('Start', { readOnly: true });
+    expect(await insertAtCaret(root, 'X')).toBe(false);
   });
 });

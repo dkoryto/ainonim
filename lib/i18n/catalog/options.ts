@@ -42,6 +42,18 @@ export default area(
         'ustawienia w zakładce „Kategorie”. „Cofnij” w panelu przywraca tekst i AInonim nie ' +
         'maskuje go znowu, dopóki czegoś nie dopiszesz. W czatach AI dane są też maskowane przy ' +
         'wysyłce, gdyby coś zostało.',
+      pasteSwitch: 'Maskuj przy wklejaniu',
+      pasteSwitchHint:
+        'Wklejany tekst trafia do pola dopiero po zamaskowaniu znalezionych danych (wg ustawień ' +
+        'w zakładce „Kategorie”), więc strona nigdy nie widzi oryginału. Wklejenie może chwilę ' +
+        'potrwać, a formatowanie wklejanego tekstu jest pomijane. Gdy analiza się nie uda, nic ' +
+        'nie zostaje wklejone; ponowne wklejenie w ciągu kilku sekund wkleja tekst bez maskowania.',
+      shortcut: (key: string) =>
+        `Skrót ${key} maskuje pole, w którym piszesz. Zmienisz go na stronie ` +
+        'chrome://extensions/shortcuts.',
+      shortcutUnset:
+        'Skrót maskujący pole, w którym piszesz, nie jest ustawiony. Ustawisz go na stronie ' +
+        'chrome://extensions/shortcuts.',
       logSwitch: 'Zapisuj dziennik maskowania',
       logSwitchHint:
         'Tylko liczby: kiedy, na jakiej stronie i ile danych jakiego rodzaju zamaskowano. ' +
@@ -148,6 +160,18 @@ export default area(
         'replaced with. “Undo” in the panel restores the text, and AInonim does not mask it ' +
         'again until you type something more. In AI chats data is also masked on send, in ' +
         'case anything is left.',
+      shortcut: (key: string) =>
+        `The shortcut ${key} masks the field you are typing in. Change it at ` +
+        'chrome://extensions/shortcuts.',
+      shortcutUnset:
+        'No shortcut is set to mask the field you are typing in. Set one at ' +
+        'chrome://extensions/shortcuts.',
+      pasteSwitch: 'Mask on paste',
+      pasteSwitchHint:
+        'Pasted text reaches the field only after the data found in it is masked (as the ' +
+        '“Categories” tab says), so the page never sees the original. A paste may take a ' +
+        'moment, and the formatting of the pasted text is dropped. If the analysis fails, ' +
+        'nothing is pasted; pasting again within a few seconds pastes the text unmasked.',
       logSwitch: 'Keep a masking log',
       logSwitchHint:
         'Numbers only: when, on which site, and how much data of which kind was masked. ' +

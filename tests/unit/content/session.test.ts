@@ -8,6 +8,7 @@ import {
   setCategoryMode,
   setChatDisplay,
   setMaskingMode,
+  setPasteMask,
   setSiteLevel,
   setLanguage,
   setSiteScope,
@@ -17,6 +18,7 @@ import { adapterFor } from '~/lib/sites';
 import type { AnalyzeResponse } from '~/lib/shared/messages';
 import type { MaskingOptions } from '~/lib/content/masking';
 import type { AutoMaskOptions } from '~/lib/content/auto-mask';
+import type { PasteMaskOptions } from '~/lib/content/paste-mask';
 import type { ConversationDeps } from '~/lib/content/conversation';
 import type { ObserveMessagesOptions } from '~/lib/content/restore/observer';
 
@@ -29,6 +31,10 @@ const mocks = vi.hoisted(() => ({
   refreshObserver: vi.fn(),
   interceptSends: vi.fn(),
   stopSends: vi.fn(),
+  interceptPastes: vi.fn(),
+  stopPastes: vi.fn(),
+  watchMaskCommand: vi.fn(),
+  stopCommand: vi.fn(),
   trackConversation: vi.fn(),
   conversation: {
     key: vi.fn(() => 'chatgpt:abc'),
@@ -60,6 +66,18 @@ vi.mock('~/lib/content/auto-mask', () => ({
   interceptSends: (options: AutoMaskOptions) => {
     mocks.interceptSends(options);
     return mocks.stopSends;
+  },
+}));
+vi.mock('~/lib/content/paste-mask', () => ({
+  interceptPastes: (options: PasteMaskOptions) => {
+    mocks.interceptPastes(options);
+    return mocks.stopPastes;
+  },
+}));
+vi.mock('~/lib/content/mask-command', () => ({
+  watchMaskCommand: (options: unknown) => {
+    mocks.watchMaskCommand(options);
+    return mocks.stopCommand;
   },
 }));
 vi.mock('~/lib/content/conversation', () => ({
@@ -307,6 +325,25 @@ describe('startOnPage outside chat sites', () => {
     expect(peek?.()).toBe(false);
   });
 
+  it('masks pastes only while the setting is on, follows the shortcut, and stops with the page', async () => {
+    await setPasteMask(true);
+    const stop = startOnPage(null);
+    const options = mocks.interceptPastes.mock.lastCall?.[0] as PasteMaskOptions;
+    expect(options.isActive()).toBe(false);
+    await flush();
+    expect(options.isActive()).toBe(true);
+
+    await setPasteMask(false);
+    expect(options.isActive()).toBe(false);
+
+    expect(mocks.watchMaskCommand).toHaveBeenCalledOnce();
+    stop();
+    expect(mocks.stopPastes).toHaveBeenCalledOnce();
+    expect(mocks.stopCommand).toHaveBeenCalledOnce();
+    await setPasteMask(true);
+    expect(options.isActive()).toBe(false);
+  });
+
   it('stops following the settings when stopped', async () => {
     const stop = startOnPage(null);
     const typing = maskingOptions().typing;
@@ -334,6 +371,12 @@ describe('startOnPage on a chat site', () => {
     expect(mocks.conversation.update).toHaveBeenCalledWith('chatgpt:abc', {
       '<OSOBA_1>': 'Jan Kowalski',
     });
+  });
+
+  it('masks pastes on chat sites too, leaving fields inside answers alone', () => {
+    startOnPage(chatgpt);
+    const options = mocks.interceptPastes.mock.lastCall?.[0] as PasteMaskOptions;
+    expect(options.exclude).toBe(maskingOptions().exclude);
   });
 
   it('leaves fields inside answers alone', () => {
