@@ -236,9 +236,14 @@ export function runContentScript(url: string, onInvalidated: (teardown: () => vo
     }
   };
 
-  // The panel and icon are drawn on demand, so they pick up the language set when they are drawn.
+  // Icons, panels, legends and restored titles keep the texts they were drawn with, so a new
+  // language starts the page again: everything is drawn anew in it.
   void loadLocale();
-  const stopLocale = watchLocale(() => undefined);
+  const stopLocale = watchLocale(() => {
+    if (stop === null) return;
+    stop();
+    stop = startOnPage(adapter);
+  });
   // Called with the level now and again whenever the site levels, scope or allow-list change it.
   const unsubscribe = watchSiteAccess(url, (access) => {
     apply(access.level);
