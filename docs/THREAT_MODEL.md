@@ -134,11 +134,16 @@ nie wykryto”, nie „nic tu nie ma”. **Użytkownik musi przeczytać tekst pr
 
 ### Przycisk kopiowania w ChatGPT
 
-Edytowalny blok w odpowiedzi ChatGPT ma przycisk kopiowania, który kopiuje wartość atrybutu
-`data-markdown-copy-text`. AInonim tego atrybutu nie zmienia, więc skopiowany tekst zawiera
-znaczniki, nie oryginały. To ograniczenie użyteczności, nie wyciek. To samo dotyczy innych dróg,
-którymi strona czyta swoją wersję odpowiedzi (eksport, udostępnianie rozmowy, historia na
-serwerze): tam zawsze są znaczniki.
+Przyciski kopiowania strony (pod odpowiedzią, w edytowalnym bloku, który kopiuje atrybut
+`data-markdown-copy-text`) kopiują wersję odpowiedzi, którą zna strona, więc skopiowany tekst
+zawiera znaczniki, nie oryginały. AInonim tych przycisków ani atrybutów nie zmienia. Zamiast tego
+po najechaniu na odpowiedź z przywróconymi danymi pokazuje własny przycisk „Kopiuj z oryginałami”
+(`lib/content/restore/copy-button.ts`): kopiuje tekst odpowiedzi (albo markdown bloku) z
+oryginałami w miejscu znaczników, także w trybie „Znaczniki”. Przycisk jest w zamkniętym shadow
+root poza drzewem odpowiedzi. Po kliknięciu oryginały są w schowku systemowym, tak jak po
+zaznaczeniu i skopiowaniu tekstu z ekranu; strona może je odczytać tylko przy wklejeniu albo z
+uprawnieniem do odczytu schowka. Inne drogi, którymi strona czyta swoją wersję odpowiedzi
+(eksport, udostępnianie rozmowy, historia na serwerze), nadal mają znaczniki.
 
 ### Luki w pokryciu pól
 

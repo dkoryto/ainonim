@@ -20,8 +20,8 @@
 //   are never written to: ProseMirror would revert the change or, worse, keep it in the user's
 //   document. Instead a read-only legend "token → original" is inserted just before the block,
 //   outside it, in a shadow root so the site's styles do not reach it. The block's
-//   `data-markdown-copy-text` (what its copy button copies) is left with tokens: fixing copy is
-//   out of scope.
+//   `data-markdown-copy-text` (what its copy button copies) is left with tokens; AInonim's own
+//   copy button (./copy-button) copies it with the originals.
 // - Stopping the observer puts every token back and removes highlights, titles and legends.
 
 import { mapText } from '~/lib/content/fields/text';

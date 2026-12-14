@@ -39,6 +39,9 @@ export default area(
       sentAs: 'wysłano jako',
       modelWrote: 'model napisał',
       legend: 'AInonim – oryginały danych w bloku poniżej:',
+      copy: 'AInonim: kopiuj z oryginałami',
+      copied: 'AInonim: skopiowano z oryginałami',
+      copyFailed: 'AInonim: nie udało się skopiować',
     },
     generalised: {
       date: '[data]',
@@ -81,6 +84,9 @@ export default area(
       sentAs: 'sent as',
       modelWrote: 'the model wrote',
       legend: 'AInonim – original data in the block below:',
+      copy: 'AInonim: copy with originals',
+      copied: 'AInonim: copied with originals',
+      copyFailed: 'AInonim: could not copy',
     },
     generalised: {
       date: '[date]',

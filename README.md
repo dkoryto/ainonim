@@ -91,7 +91,8 @@ Pełne wideo demonstracyjne (1080p, 56 s, bez dźwięku):
   własnych wysłanych wiadomościach AInonim pokazuje oryginały, także w odmianie
   (`<OSOBA_1:wołacz>` → „Janie Kowalski”). Przywrócone wartości są podświetlone na turkusowo; po
   najechaniu widać, jaki znacznik dostał model. Można też zostawić na ekranie znaczniki i
-  podglądać oryginały tylko po najechaniu.
+  podglądać oryginały tylko po najechaniu. Przycisk „Kopiuj z oryginałami” w rogu odpowiedzi
+  kopiuje ją z oryginałami w miejscu znaczników.
 - **Kategorie**: każdy rodzaj danych można wyłączyć albo ustawić mu domyślną zamianę
   („znacznik” lub „ogólnie”).
 - **Własne słowa**: słowa, frazy i wyrażenia regularne do maskowania jako `<SLOWO_1>`,
@@ -297,7 +298,8 @@ workflow” buduje paczkę z dowolnej gałęzi jako artefakt, bez wydania.
   strona wyświetla.
 - Pliki i obrazy dołączane do czatu, pola w zamkniętych shadow root, edytory na `canvas` i
   `iframe` z innej domeny nie są obsługiwane.
-- Przycisk kopiowania bloku w ChatGPT kopiuje znaczniki, nie oryginały.
+- Przyciski kopiowania samego czatu (np. „Kopiuj” w ChatGPT) kopiują znaczniki, nie oryginały;
+  oryginały kopiuje przycisk AInonim w rogu odpowiedzi.
 - Adaptery czatów zależą od selektorów, które strony często zmieniają. Stan sprawdzenia na żywo:
   - ChatGPT i Claude.ai – pole wiadomości i odpowiedzi (19–20.11.2026); wysłane wiadomości w
     Claude.ai jeszcze nie,
