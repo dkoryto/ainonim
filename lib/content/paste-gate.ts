@@ -6,6 +6,9 @@
 //
 // With nothing attached (the site is off, the session has not started yet, or the extension was
 // reloaded) the listener does nothing and the paste reaches the page as usual.
+//
+// A page can erase the listener with document.open(); `attach` adds it back, but then after the
+// page's own. Such a page reads its fields as the user types anyway (docs/THREAT_MODEL.md).
 
 export type PasteHandler = (event: ClipboardEvent) => void;
 
@@ -21,15 +24,15 @@ export function pasteGate(view: Window): PasteGate {
   const existing = gates.get(view);
   if (existing) return existing;
   let current: PasteHandler | null = null;
-  view.addEventListener(
-    'paste',
-    (event) => {
-      current?.(event);
-    },
-    true,
-  );
+  const listener = (event: ClipboardEvent): void => {
+    current?.(event);
+  };
+  view.addEventListener('paste', listener, true);
   const gate: PasteGate = {
     attach: (handler) => {
+      // A page's document.open() erases every listener on the window. Adding the same listener
+      // again does nothing while it is there, and brings it back (last, then) if it was erased.
+      view.addEventListener('paste', listener, true);
       current = handler;
       return () => {
         if (current === handler) current = null;

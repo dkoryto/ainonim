@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { pasteGate } from '~/lib/content/paste-gate';
 
 /** What a listener the page added after the gate saw. */
@@ -31,6 +31,7 @@ const holdBack = (event: ClipboardEvent): void => {
 
 afterEach(() => {
   page.abort();
+  vi.restoreAllMocks();
 });
 
 describe('pasteGate', () => {
@@ -65,5 +66,17 @@ describe('pasteGate', () => {
     expect(paste().defaultPrevented).toBe(true);
     expect(pageSaw).toEqual([]);
     detachNew();
+  });
+
+  it('adds its listener back on attach, as document.open() may have erased it, without doubling it', () => {
+    const gate = pasteGate(window);
+    const added = vi.spyOn(window, 'addEventListener');
+    const handler = vi.fn();
+    const detach = gate.attach(handler);
+    expect(added).toHaveBeenCalledWith('paste', expect.any(Function), true);
+    gate.attach(handler);
+    paste();
+    expect(handler).toHaveBeenCalledOnce();
+    detach();
   });
 });

@@ -283,10 +283,15 @@ export function runContentScript(url: string, onInvalidated: (teardown: () => vo
   });
 }
 
+/** How often the content script checks, while the document is parsed, whether it is done. */
+export const PARSE_POLL_MS = 100;
+
 /**
  * The content script's entry, run at document_start: the paste gate (paste-gate.ts) goes in at
  * once, before any page script can add a paste listener, and the rest once the document is
- * parsed. `signal` (the content script context's) drops the wait if the extension goes first.
+ * parsed. A page's document.open() erases every listener on the document, DOMContentLoaded's too,
+ * so a timer checks the parsing as well. `signal` (the content script context's) drops the wait
+ * if the extension goes first.
  */
 export function startContentScript(
   url: string,
@@ -294,12 +299,20 @@ export function startContentScript(
   signal?: AbortSignal,
 ): void {
   pasteGate(window);
+  if (document.readyState !== 'loading') {
+    runContentScript(url, onInvalidated);
+    return;
+  }
+  let started = false;
   const run = (): void => {
+    clearInterval(poll);
+    if (started || signal?.aborted === true) return;
+    started = true;
     runContentScript(url, onInvalidated);
   };
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', run, { once: true, signal });
-  } else {
-    run();
-  }
+  document.addEventListener('DOMContentLoaded', run, { once: true, signal });
+  // `run` is only called later, from the event or the timer, so `poll` is set by then.
+  const poll = setInterval(() => {
+    if (signal?.aborted === true || document.readyState !== 'loading') run();
+  }, PARSE_POLL_MS);
 }

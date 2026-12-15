@@ -122,6 +122,9 @@ kategorii, a wynik trafia w miejsce kursora; strona widzi tylko tekst zamaskowan
   dostępu do strony okienko rozszerzenia wstrzykuje skrypt do już załadowanej strony; do jej
   przeładowania strona, która dodała własny listener, widzi schowek pierwsza. Wklejenie, zanim
   sesja maskowania wystartuje (parsowanie dokumentu, odczyt ustawień), przechodzi bez zmian.
+  Strona może też skasować listenery rozszerzenia przez `document.open()`; sesja i tak startuje
+  (stan parsowania sprawdza też timer), a listener wraca przy jej starcie, ale już za listenerem
+  strony.
 - Gdy analiza się nie uda albo potrwa dłużej niż 10 s, nic nie zostaje wklejone, a pole o tym
   informuje. Ponowne wklejenie do tego samego pola w ciągu 5 s przechodzi bez maskowania: to
   świadoma decyzja użytkownika, jak przy wstrzymanej wysyłce. Gdy pole nie przyjmie zamaskowanego
