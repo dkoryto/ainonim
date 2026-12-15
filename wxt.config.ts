@@ -50,6 +50,14 @@ export default defineConfig({
     // grants them (optional_host_permissions); the chats are the content script's own matches.
     permissions: ['offscreen', 'storage', 'activeTab', 'scripting'],
     optional_host_permissions: ['<all_urls>'],
+    // "Zamaskuj pole" (lib/background/commands.ts). The user can change or clear the key in
+    // chrome://extensions/shortcuts.
+    commands: {
+      'mask-field': {
+        suggested_key: { default: 'Alt+Shift+M', mac: 'MacCtrl+Shift+M' },
+        description: '__MSG_commandMaskField__',
+      },
+    },
     content_security_policy: {
       extension_pages: "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';",
     },

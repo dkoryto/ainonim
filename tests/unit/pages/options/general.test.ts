@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { type MockInstance, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Browser } from 'wxt/browser';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { setLocale } from '~/lib/i18n';
 import {
@@ -7,10 +8,12 @@ import {
   getLanguage,
   getLogEnabled,
   getMaskingMode,
+  getPasteMask,
   setChatDisplay,
   setLanguage,
   setLogEnabled,
   setMaskingMode,
+  setPasteMask,
 } from '~/lib/settings';
 import { checkRadio, mountGeneral, radioGroup } from '~/lib/pages/options/general';
 
@@ -18,9 +21,20 @@ const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 let panel: HTMLElement;
 
+/** `commands.getAll` in its promise form (its type also has a callback overload). */
+let getAll: MockInstance<() => Promise<Browser.commands.Command[]>>;
+
+/** The extension's commands as Chrome lists them, the masking one with `shortcut`. */
+const commandsWith = (shortcut: string): Browser.commands.Command[] => [
+  { name: 'mask-field', shortcut },
+  { name: '_execute_action', shortcut: 'X' },
+];
+
 beforeEach(() => {
   fakeBrowser.reset();
   vi.restoreAllMocks();
+  getAll = vi.spyOn(fakeBrowser.commands, 'getAll');
+  getAll.mockResolvedValue(commandsWith('Alt+Shift+M'));
   document.body.innerHTML = '<section id="panel"></section>';
   panel = document.getElementById('panel') as HTMLElement;
 });
@@ -35,11 +49,14 @@ function checked(name: string): string | undefined {
   return panel.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`)?.value;
 }
 
-function logSwitch(): HTMLInputElement {
-  const found = panel.querySelector<HTMLInputElement>('input[name="log-enabled"]');
-  if (!found) throw new Error('no log switch');
+function checkbox(name: string): HTMLInputElement {
+  const found = panel.querySelector<HTMLInputElement>(`input[name="${name}"]`);
+  if (!found) throw new Error(`no switch ${name}`);
   return found;
 }
+
+const logSwitch = (): HTMLInputElement => checkbox('log-enabled');
+const pasteSwitch = (): HTMLInputElement => checkbox('paste-mask');
 
 /** A click: a radio gets checked, a checkbox toggles. */
 async function choose(input: HTMLInputElement): Promise<void> {
@@ -80,6 +97,7 @@ describe('mountGeneral', () => {
     await setMaskingMode('typing');
     await setChatDisplay('peek');
     await setLogEnabled(false);
+    await setPasteMask(true);
 
     await mountGeneral(panel);
 
@@ -87,6 +105,7 @@ describe('mountGeneral', () => {
     expect(checked('mask-mode')).toBe('typing');
     expect(checked('display')).toBe('peek');
     expect(logSwitch().checked).toBe(false);
+    expect(pasteSwitch().checked).toBe(true);
   });
 
   it('shows the defaults when nothing is stored', async () => {
@@ -95,6 +114,9 @@ describe('mountGeneral', () => {
     expect(checked('mask-mode')).toBe('manual');
     expect(checked('display')).toBe('restore');
     expect(logSwitch().checked).toBe(true);
+    expect(pasteSwitch().checked).toBe(false);
+    expect(panel.textContent).toContain('Maskuj przy wklejaniu');
+    expect(panel.textContent).toContain('strona nigdy nie widzi oryginału');
   });
 
   it('offers the three masking modes and says where saving masks automatically', async () => {
@@ -112,10 +134,12 @@ describe('mountGeneral', () => {
     await choose(radio('mask-mode', 'auto'));
     await choose(radio('display', 'peek'));
     await choose(logSwitch());
+    await choose(pasteSwitch());
 
     expect(await getMaskingMode()).toBe('auto');
     expect(await getChatDisplay()).toBe('peek');
     expect(await getLogEnabled()).toBe(false);
+    expect(await getPasteMask()).toBe(true);
   });
 
   it('ignores a change event carrying an unknown value', async () => {
@@ -139,10 +163,12 @@ describe('mountGeneral', () => {
     await choose(radio('mask-mode', 'auto'));
     await choose(radio('display', 'peek'));
     await choose(logSwitch());
+    await choose(pasteSwitch());
 
     expect(checked('mask-mode')).toBe('manual');
     expect(checked('display')).toBe('restore');
     expect(logSwitch().checked).toBe(true);
+    expect(pasteSwitch().checked).toBe(false);
   });
 
   it('follows changes made elsewhere, e.g. in the popup', async () => {
@@ -151,11 +177,13 @@ describe('mountGeneral', () => {
     await setMaskingMode('typing');
     await setChatDisplay('peek');
     await setLogEnabled(false);
+    await setPasteMask(true);
     await flush();
 
     expect(checked('mask-mode')).toBe('typing');
     expect(checked('display')).toBe('peek');
     expect(logSwitch().checked).toBe(false);
+    expect(pasteSwitch().checked).toBe(true);
   });
 });
 
@@ -190,12 +218,36 @@ describe('language', () => {
 });
 
 describe('general tab in English', () => {
+  it('names the shortcut that masks the focused field, and where to change it', async () => {
+    await mountGeneral(panel);
+    expect(panel.querySelector('.shortcut')?.textContent).toBe(
+      'Skrót Alt+Shift+M maskuje pole, w którym piszesz. Zmienisz go na stronie ' +
+        'chrome://extensions/shortcuts.',
+    );
+  });
+
+  it('says when no shortcut is set, or Chrome cannot tell', async () => {
+    getAll.mockResolvedValue(commandsWith(''));
+    await mountGeneral(panel);
+    expect(panel.querySelector('.shortcut')?.textContent).toContain('nie jest ustawiony');
+
+    getAll.mockImplementation(() => {
+      throw new Error('not supported');
+    });
+    await mountGeneral(panel);
+    expect(panel.querySelector('.shortcut')?.textContent).toContain('nie jest ustawiony');
+  });
+
   it('draws its headings and options in English', async () => {
     setLocale('en');
     await mountGeneral(panel);
     expect(panel.querySelector('h2')?.textContent).toBe('General');
     const legends = [...panel.querySelectorAll('legend')].map((legend) => legend.textContent);
     expect(legends).toEqual(['Masking', 'In chat replies show', 'Język / Language']);
-    expect(panel.querySelector('.switch .choice-label')?.textContent).toBe('Keep a masking log');
+    const switches = [...panel.querySelectorAll('.switch .choice-label')];
+    expect(switches.map((label) => label.textContent)).toEqual([
+      'Mask on paste',
+      'Keep a masking log',
+    ]);
   });
 });

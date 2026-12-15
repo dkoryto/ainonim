@@ -56,6 +56,14 @@ describe('content texts in English', () => {
     expect(noticeText({ kind: 'auto-masked', count: 4 })).toBe(
       'Masked automatically (4). “Undo” brings the text back.',
     );
+    expect(noticeText({ kind: 'paste-blocked', retryMs: 3000 })).toBe(
+      'Not pasted: the data could not be masked (the analysis failed or took too long). ' +
+        'Paste again within 3 s to paste the text unmasked.',
+    );
+    expect(noticeText({ kind: 'paste-blocked', retryMs: 0 })).toBe(
+      'Not pasted: the field did not accept the masked text. Paste it elsewhere or turn off ' +
+        '“Mask on paste”.',
+    );
     expect(noticeText({ kind: 'send-blocked', retryMs: 9600 })).toBe(
       'Not sent: the data could not be masked (the analysis failed or took too long). ' +
         'Send again within 10 s to send the text unmasked.',

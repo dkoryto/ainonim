@@ -11,7 +11,7 @@ import type { Badge, BadgeOptions, BadgeState } from './badge-types';
 import { hide, keepFocus, makeHost } from './badge-dom';
 import { createRowList } from './badge-list';
 import { createOpener } from './badge-open';
-import { buildPanel, renderState } from './badge-panel';
+import { buildPanel, isWarningNotice, renderState } from './badge-panel';
 import { placeHosts, watchField } from './badge-place';
 import { ICON_HOST_STYLE, PANEL_STYLE } from './badge-style';
 import { createIcon } from './icon';
@@ -70,8 +70,7 @@ function mount() {
 const hasContent = (state: BadgeState): boolean =>
   state.status !== 'idle' || state.notice !== undefined;
 
-const shouldAutoOpen = (notice: BadgeState['notice']): boolean =>
-  notice?.kind === 'send-blocked' || notice?.kind === 'attachment-warning';
+const shouldAutoOpen = isWarningNotice;
 
 export function createBadge(field: EditableField, options: BadgeOptions): Badge {
   const { host, root, iconHost, iconRoot, icon, view } = mount();

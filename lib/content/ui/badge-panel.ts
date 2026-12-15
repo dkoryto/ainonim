@@ -36,11 +36,17 @@ export function noticeText(notice: BadgeNotice): string {
   const panel = t().content.panel;
   if (notice.kind === 'auto-masked') return panel.autoMasked(notice.count);
   if (notice.kind === 'attachment-warning') return panel.attachmentWarning;
+  if (notice.kind === 'paste-blocked') {
+    return notice.retryMs > 0
+      ? panel.pasteBlocked(Math.round(notice.retryMs / 1000))
+      : panel.pasteRefused;
+  }
   return panel.sendBlocked(Math.round(notice.retryMs / 1000));
 }
 
-function isWarningNotice(notice: BadgeNotice | undefined): boolean {
-  return notice?.kind === 'send-blocked' || notice?.kind === 'attachment-warning';
+/** A notice that warns, rather than tells what was done: it opens the panel and marks the icon. */
+export function isWarningNotice(notice: BadgeNotice | undefined): boolean {
+  return notice !== undefined && notice.kind !== 'auto-masked';
 }
 
 function iconStateOf(status: BadgeStatus, rows: number, notice?: BadgeNotice): IconState {

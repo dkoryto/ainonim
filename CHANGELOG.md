@@ -5,6 +5,19 @@ wersje: [SemVer](https://semver.org/lang/pl/).
 
 ## [Unreleased]
 
+### Dodane
+
+- „Maskuj przy wklejaniu” (zakładka „Ogólne”, domyślnie wyłączone): wklejany tekst trafia do pola
+  dopiero po zamaskowaniu znalezionych danych, więc strona nie widzi oryginału. Gdy analiza się nie
+  uda, nic nie zostaje wklejone; ponowne wklejenie w ciągu 5 s wkleja tekst bez maskowania.
+- Skrót „Zamaskuj pole”: Alt+Shift+M (macOS: Ctrl+Shift+M) maskuje pole, w którym piszesz, także
+  na stronach przechwytujących klawisze. Zakładka „Ogólne” pokazuje aktualny skrót.
+
+### Poprawione
+
+- Po zmianie języka interfejsu ikona przy polu, panel i legendy przerysowują się w nowym języku
+  bez przeładowania strony.
+
 ## [0.7.1] - 2026-12-03
 
 ### Zmienione

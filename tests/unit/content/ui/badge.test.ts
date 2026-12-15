@@ -710,6 +710,38 @@ describe('automatic masking', () => {
     expect(notice.hidden).toBe(true);
   });
 
+  it('opens the panel to explain a paste held back and says how to paste anyway', () => {
+    const badge = createBadge(textarea(), options());
+    badge.update({
+      status: 'failed',
+      items: [],
+      revert: 'none',
+      notice: { kind: 'paste-blocked', retryMs: 4_600 },
+    });
+    flushFrames();
+
+    expect(badge.isOpen()).toBe(true);
+    expect(icon(badge).classList.contains('failed')).toBe(true);
+    const notice = part(badge, '.notice');
+    expect(notice.classList.contains('blocked')).toBe(true);
+    expect(notice.textContent).toBe(
+      'Nie wklejono: nie udało się zamaskować danych (analiza nie powiodła się albo trwała ' +
+        'za długo). ' +
+        'Wklej ponownie w ciągu 5 s, aby wkleić tekst bez maskowania.',
+    );
+
+    badge.update({
+      status: 'failed',
+      items: [],
+      revert: 'none',
+      notice: { kind: 'paste-blocked', retryMs: 0 },
+    });
+    expect(notice.textContent).toBe(
+      'Nie wklejono: pole nie przyjęło zamaskowanego tekstu. Wklej go w innym miejscu albo ' +
+        'wyłącz „Maskuj przy wklejaniu”.',
+    );
+  });
+
   it('opens the panel on an attachment warning even when the field is idle', () => {
     const badge = createBadge(textarea(), options());
     badge.update({

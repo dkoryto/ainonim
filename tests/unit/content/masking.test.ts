@@ -858,6 +858,37 @@ describe('before a send', () => {
     });
   });
 
+  describe('maskPaste and showPasteBlocked', () => {
+    it('puts the masked paste in the field and says so at its icon', async () => {
+      start();
+      const field = textarea();
+
+      await expect(session.maskPaste(field, ORIGINAL, 1000)).resolves.toMatchObject({
+        kind: 'masked',
+      });
+
+      expect(field.value).not.toBe('');
+      expect(field.value).not.toContain(ORIGINAL);
+      expect(lastState()?.notice).toMatchObject({ kind: 'auto-masked' });
+    });
+
+    it('shows the held paste, and nothing once stopped', () => {
+      start();
+      const field = textarea();
+
+      session.showPasteBlocked(field, 500);
+      expect(lastState()).toMatchObject({
+        status: 'failed',
+        notice: { kind: 'paste-blocked', retryMs: 500 },
+      });
+
+      const shown = badges.length;
+      stop?.();
+      session.showPasteBlocked(textarea(), 500);
+      expect(badges.length).toBe(shown);
+    });
+  });
+
   describe('showAttachmentWarning', () => {
     it('shows the warning at an idle field and drops it once the text changes', async () => {
       start();

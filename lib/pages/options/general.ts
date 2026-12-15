@@ -4,6 +4,9 @@ import {
   getChatDisplay,
   getLanguage,
   getLogEnabled,
+  getPasteMask,
+  onPasteMaskChange,
+  setPasteMask,
   getMaskingMode,
   isChatDisplay,
   isLanguage,
@@ -17,7 +20,9 @@ import {
   setLogEnabled,
   setMaskingMode,
 } from '~/lib/settings';
+import { browser } from 'wxt/browser';
 import { t } from '~/lib/i18n';
+import { MASK_FIELD_COMMAND } from '~/lib/shared/messages';
 import { heading, make } from './dom';
 
 /** A group of radio buttons; `onChange` gets the chosen value. */
@@ -95,27 +100,57 @@ async function mountMaskingMode(doc: Document): Promise<HTMLFieldSetElement> {
   return group;
 }
 
-async function mountLogSwitch(doc: Document): Promise<HTMLElement> {
+/** A synced on/off setting as a checkbox with its label and hint. */
+interface SwitchSetting {
+  name: string;
+  label: string;
+  hint: string;
+  get: () => Promise<boolean>;
+  set: (value: boolean) => Promise<void>;
+  onChange: (callback: (value: boolean) => void) => unknown;
+}
+
+async function mountSwitch(doc: Document, setting: SwitchSetting): Promise<HTMLElement> {
   const label = make(doc, 'label', 'switch');
   const input = make(doc, 'input');
   input.type = 'checkbox';
-  input.name = 'log-enabled';
-  input.checked = await getLogEnabled();
+  input.name = setting.name;
+  input.checked = await setting.get();
   label.append(
     input,
-    make(doc, 'span', 'choice-label', t().options.general.logSwitch),
-    make(doc, 'span', 'choice-hint', t().options.general.logSwitchHint),
+    make(doc, 'span', 'choice-label', setting.label),
+    make(doc, 'span', 'choice-hint', setting.hint),
   );
   input.addEventListener('change', () => {
-    void setLogEnabled(input.checked).catch(async () => {
-      input.checked = await getLogEnabled();
+    void setting.set(input.checked).catch(async () => {
+      input.checked = await setting.get();
     });
   });
-  onLogEnabledChange((enabled) => {
-    input.checked = enabled;
+  setting.onChange((value) => {
+    input.checked = value;
   });
   return label;
 }
+
+const mountLogSwitch = (doc: Document): Promise<HTMLElement> =>
+  mountSwitch(doc, {
+    name: 'log-enabled',
+    label: t().options.general.logSwitch,
+    hint: t().options.general.logSwitchHint,
+    get: getLogEnabled,
+    set: setLogEnabled,
+    onChange: onLogEnabledChange,
+  });
+
+const mountPasteSwitch = (doc: Document): Promise<HTMLElement> =>
+  mountSwitch(doc, {
+    name: 'paste-mask',
+    label: t().options.general.pasteSwitch,
+    hint: t().options.general.pasteSwitchHint,
+    get: getPasteMask,
+    set: setPasteMask,
+    onChange: onPasteMaskChange,
+  });
 
 /**
  * The interface language. Only saved here: the page reloads itself in the new language
@@ -142,11 +177,29 @@ async function mountLanguage(doc: Document): Promise<HTMLFieldSetElement> {
   return group;
 }
 
+/**
+ * The keyboard shortcut "Zamaskuj pole" as Chrome has it set (the user may change it in
+ * chrome://extensions/shortcuts), or that none is set.
+ */
+async function mountShortcut(doc: Document): Promise<HTMLElement> {
+  const text = t().options.general;
+  let key = '';
+  try {
+    const commands = await browser.commands.getAll();
+    key = commands.find((command) => command.name === MASK_FIELD_COMMAND)?.shortcut ?? '';
+  } catch {
+    // No commands API (an old browser): say that none is set.
+  }
+  return make(doc, 'p', 'choice-hint shortcut', key ? text.shortcut(key) : text.shortcutUnset);
+}
+
 export async function mountGeneral(panel: HTMLElement): Promise<void> {
   const doc = panel.ownerDocument;
   panel.replaceChildren(...heading(doc, t().options.general.title));
   panel.append(
     await mountMaskingMode(doc),
+    await mountPasteSwitch(doc),
+    await mountShortcut(doc),
     await mountDisplay(doc),
     await mountLogSwitch(doc),
     await mountLanguage(doc),

@@ -21,6 +21,7 @@ import {
 } from '~/lib/settings';
 import type { LogDeps, ManageDeps, WorkerDeps } from '~/lib/background/worker';
 import { createMessageRouter, notifyMappingsChanged } from '~/lib/background/router';
+import { createCommandHandler } from '~/lib/background/commands';
 
 const OFFSCREEN_PATH = '/offscreen.html';
 
@@ -78,6 +79,11 @@ export default defineBackground(() => {
   browser.runtime.onMessage.addListener(
     createMessageRouter({ worker: deps, manage: manageDeps, log: logDeps }),
   );
+
+  const onCommand = createCommandHandler(browser.tabs);
+  browser.commands.onCommand.addListener((command, tab) => {
+    void onCommand(command, tab);
+  });
 
   // The content script beyond the AI chats follows the granted permissions.
   const syncSiteScript = createSiteScriptSync(browser);
