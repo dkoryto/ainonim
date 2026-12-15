@@ -297,7 +297,7 @@ workflow” buduje paczkę z dowolnej gałęzi jako artefakt, bez wydania.
   która wysyła inaczej (np. własnym skrótem), nie zostanie zatrzymana. W trybie „Przy pisaniu”
   poza czatami tekst wysłany przed upływem 1,5 s przerwy nie zostanie zamaskowany.
 - Strona widzi treść pola, zanim zostanie zamaskowana. Wyjątek to wklejanie przy włączonym
-  „Maskuj przy wklejaniu”, o ile strona nie przechwytuje wklejeń, zanim załaduje się AInonim.
+  „Maskuj przy wklejaniu”: rozszerzenie przejmuje wklejenie przed skryptami strony.
 - Przywrócone oryginały są w DOM-ie strony czatu (tekst, atrybuty `title`, legenda przy bloku
   edytora ChatGPT), więc skrypty strony mogą je odczytać. AInonim chroni prompt, nie to, co
   strona wyświetla.

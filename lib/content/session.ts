@@ -15,6 +15,7 @@ import { type Conversation, trackConversation } from './conversation';
 import { watchAttachments } from './attachment-warn';
 import { interceptSends } from './auto-mask';
 import { interceptPastes } from './paste-mask';
+import { pasteGate } from './paste-gate';
 import { watchMaskCommand } from './mask-command';
 import { type MaskingSession, startMasking } from './masking';
 import { logMasking } from './log-client';
@@ -280,4 +281,38 @@ export function runContentScript(url: string, onInvalidated: (teardown: () => vo
     unsubscribe();
     apply('off');
   });
+}
+
+/** How often the content script checks, while the document is parsed, whether it is done. */
+export const PARSE_POLL_MS = 100;
+
+/**
+ * The content script's entry, run at document_start: the paste gate (paste-gate.ts) goes in at
+ * once, before any page script can add a paste listener, and the rest once the document is
+ * parsed. A page's document.open() erases every listener on the document, DOMContentLoaded's too,
+ * so a timer checks the parsing as well. `signal` (the content script context's) drops the wait
+ * if the extension goes first.
+ */
+export function startContentScript(
+  url: string,
+  onInvalidated: (teardown: () => void) => void,
+  signal?: AbortSignal,
+): void {
+  pasteGate(window);
+  if (document.readyState !== 'loading') {
+    runContentScript(url, onInvalidated);
+    return;
+  }
+  let started = false;
+  const run = (): void => {
+    clearInterval(poll);
+    if (started || signal?.aborted === true) return;
+    started = true;
+    runContentScript(url, onInvalidated);
+  };
+  document.addEventListener('DOMContentLoaded', run, { once: true, signal });
+  // `run` is only called later, from the event or the timer, so `poll` is set by then.
+  const poll = setInterval(() => {
+    if (signal?.aborted === true || document.readyState !== 'loading') run();
+  }, PARSE_POLL_MS);
 }

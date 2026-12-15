@@ -48,6 +48,7 @@ const mocks = vi.hoisted(() => ({
   analyzeInConversation: vi.fn(),
   restoreText: vi.fn(),
   logMasking: vi.fn(() => Promise.resolve()),
+  pasteGate: vi.fn(),
 }));
 
 vi.mock('~/lib/content/masking', () => ({
@@ -74,6 +75,7 @@ vi.mock('~/lib/content/paste-mask', () => ({
     return mocks.stopPastes;
   },
 }));
+vi.mock('~/lib/content/paste-gate', () => ({ pasteGate: mocks.pasteGate }));
 vi.mock('~/lib/content/mask-command', () => ({
   watchMaskCommand: (options: unknown) => {
     mocks.watchMaskCommand(options);
@@ -95,8 +97,14 @@ vi.mock('~/lib/content/client', () => ({
 }));
 vi.mock('~/lib/content/log-client', () => ({ logMasking: mocks.logMasking }));
 
-const { analyzeInChat, declineToken, runContentScript, startOnPage } =
-  await import('~/lib/content/session');
+const {
+  PARSE_POLL_MS,
+  analyzeInChat,
+  declineToken,
+  runContentScript,
+  startContentScript,
+  startOnPage,
+} = await import('~/lib/content/session');
 
 const CHAT_URL = 'https://chatgpt.com/c/abc';
 const chatgpt = adapterFor(CHAT_URL);
@@ -257,6 +265,93 @@ describe('runContentScript', () => {
     await flush();
     expect(mocks.observeMessages).toHaveBeenCalledTimes(1);
     expect(mocks.startMasking).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('startContentScript', () => {
+  /** The document as at document_start: still being parsed. */
+  function parsing(): () => void {
+    Object.defineProperty(document, 'readyState', { value: 'loading', configurable: true });
+    return () => {
+      Reflect.deleteProperty(document, 'readyState');
+    };
+  }
+
+  beforeEach(async () => {
+    await setSiteScope('all');
+  });
+
+  it('adds the paste gate at once and starts the rest once the document is parsed', async () => {
+    const parsed = parsing();
+    startContentScript(location.href, () => undefined);
+    expect(mocks.pasteGate).toHaveBeenCalledWith(window);
+    await flush();
+    expect(mocks.startMasking).not.toHaveBeenCalled();
+
+    parsed();
+    document.dispatchEvent(new Event('DOMContentLoaded'));
+    await flush();
+    expect(mocks.startMasking).toHaveBeenCalledTimes(1);
+
+    document.dispatchEvent(new Event('DOMContentLoaded'));
+    await flush();
+    expect(mocks.startMasking).toHaveBeenCalledTimes(1);
+  });
+
+  it('starts at once on a parsed document, as when the popup injects it', async () => {
+    startContentScript(location.href, () => undefined);
+    expect(mocks.pasteGate).toHaveBeenCalledWith(window);
+    await flush();
+    expect(mocks.startMasking).toHaveBeenCalledTimes(1);
+  });
+
+  it('starts once parsed even when the page erased its listeners with document.open()', async () => {
+    vi.useFakeTimers();
+    try {
+      const parsed = parsing();
+      startContentScript(location.href, () => undefined);
+      await vi.advanceTimersByTimeAsync(PARSE_POLL_MS * 3);
+      expect(mocks.startMasking).not.toHaveBeenCalled();
+
+      // No DOMContentLoaded reaches the script: document.open() erased its listener.
+      parsed();
+      await vi.advanceTimersByTimeAsync(PARSE_POLL_MS);
+      expect(mocks.startMasking).toHaveBeenCalledTimes(1);
+
+      document.dispatchEvent(new Event('DOMContentLoaded'));
+      await vi.advanceTimersByTimeAsync(PARSE_POLL_MS * 3);
+      expect(mocks.startMasking).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('stops checking the parsing once the extension went away', async () => {
+    vi.useFakeTimers();
+    try {
+      const parsed = parsing();
+      const context = new AbortController();
+      startContentScript(location.href, () => undefined, context.signal);
+      context.abort();
+      await vi.advanceTimersByTimeAsync(PARSE_POLL_MS);
+      expect(vi.getTimerCount()).toBe(0);
+      parsed();
+      await vi.advanceTimersByTimeAsync(PARSE_POLL_MS);
+      expect(mocks.startMasking).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('does not start once the extension went away while the document was parsed', async () => {
+    const parsed = parsing();
+    const context = new AbortController();
+    startContentScript(location.href, () => undefined, context.signal);
+    context.abort();
+    parsed();
+    document.dispatchEvent(new Event('DOMContentLoaded'));
+    await flush();
+    expect(mocks.startMasking).not.toHaveBeenCalled();
   });
 });
 

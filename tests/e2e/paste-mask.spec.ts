@@ -135,3 +135,19 @@ test('masks a paste into a ProseMirror editor (as in ChatGPT), keeping its lines
     timeout: FIRST_ANALYSIS_MS,
   });
 });
+
+test('masks a paste before a page listener added in <head> sees it', async ({ context }) => {
+  await setSync(context, { pasteMask: true });
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'], {
+    origin: new URL(server.url('')).origin,
+  });
+  const page = await context.newPage();
+  await page.goto(server.url('paste-early.html'));
+  const field = page.locator('#plain');
+  await field.click();
+
+  await pasteText(page, ORIGINAL);
+
+  await expect(field).toHaveValue(MASKED, { timeout: FIRST_ANALYSIS_MS });
+  expect(await page.evaluate(() => (window as unknown as { early: string[] }).early)).toEqual([]);
+});

@@ -10,11 +10,14 @@
 // the page (attachment-warn.ts warns about it), and so are the untrusted paste events this
 // extension dispatches itself when it writes into an editor.
 //
+// The paste is held back through paste-gate.ts, whose listener is the first in the frame.
+//
 // Privacy rule for this file: nothing of the pasted text is logged.
 
 import type { EditableField } from '~/lib/content/fields/text';
 import { findField, isExcluded } from '~/lib/content/fields/editable';
 import type { MaskingSession } from './masking';
+import { pasteGate } from './paste-gate';
 import { RETRY_WINDOW_MS, SEND_TIMEOUT_MS } from './auto-mask';
 
 export interface PasteMaskOptions {
@@ -84,8 +87,6 @@ export function interceptPastes(options: PasteMaskOptions): () => void {
     enqueue(field, text);
   };
 
-  view.addEventListener('paste', onPaste, true);
-  return () => {
-    view.removeEventListener('paste', onPaste, true);
-  };
+  // The frame's first paste listener, added at document_start, so no page listener comes before.
+  return pasteGate(view).attach(onPaste);
 }
