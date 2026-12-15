@@ -15,6 +15,7 @@ import { type Conversation, trackConversation } from './conversation';
 import { watchAttachments } from './attachment-warn';
 import { interceptSends } from './auto-mask';
 import { interceptPastes } from './paste-mask';
+import { pasteGate } from './paste-gate';
 import { watchMaskCommand } from './mask-command';
 import { type MaskingSession, startMasking } from './masking';
 import { logMasking } from './log-client';
@@ -280,4 +281,25 @@ export function runContentScript(url: string, onInvalidated: (teardown: () => vo
     unsubscribe();
     apply('off');
   });
+}
+
+/**
+ * The content script's entry, run at document_start: the paste gate (paste-gate.ts) goes in at
+ * once, before any page script can add a paste listener, and the rest once the document is
+ * parsed. `signal` (the content script context's) drops the wait if the extension goes first.
+ */
+export function startContentScript(
+  url: string,
+  onInvalidated: (teardown: () => void) => void,
+  signal?: AbortSignal,
+): void {
+  pasteGate(window);
+  const run = (): void => {
+    runContentScript(url, onInvalidated);
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', run, { once: true, signal });
+  } else {
+    run();
+  }
 }

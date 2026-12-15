@@ -3,6 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { EditableField } from '~/lib/content/fields/text';
 import type { SendOutcome } from '~/lib/content/masking';
 import { interceptPastes } from '~/lib/content/paste-mask';
+import { pasteGate } from '~/lib/content/paste-gate';
+
+// As the content script does at document_start, before any page listener.
+pasteGate(window);
 
 type MaskPaste = (field: EditableField, text: string, timeoutMs: number) => Promise<SendOutcome>;
 
@@ -186,6 +190,22 @@ describe('interceptPastes', () => {
     release();
     await flush();
     expect(maskPaste.mock.calls.map(([, text]) => text)).toEqual(['first', 'second']);
+  });
+
+  it('comes before a capture listener the page added on window before the masking started', () => {
+    const early = new AbortController();
+    const earlySaw: string[] = [];
+    window.addEventListener(
+      'paste',
+      (event) => {
+        earlySaw.push(event.clipboardData?.getData('text/plain') ?? '');
+      },
+      { capture: true, signal: early.signal },
+    );
+    start();
+    expect(paste(field, 'Jan Kowalski').defaultPrevented).toBe(true);
+    expect(earlySaw).toEqual([]);
+    early.abort();
   });
 
   it('stops listening when stopped', () => {

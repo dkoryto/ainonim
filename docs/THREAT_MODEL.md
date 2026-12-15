@@ -116,10 +116,12 @@ już odczytała. Zalecenie: włączyć „Maskuj przy wklejaniu” albo przygoto
 Wklejany tekst jest analizowany sam, znalezione dane są zamieniane według domyślnych ustawień
 kategorii, a wynik trafia w miejsce kursora; strona widzi tylko tekst zamaskowany. Ograniczenia:
 
-- Listener rozszerzenia w fazie capture na `window` jest rejestrowany przy starcie skryptu treści,
-  a strona może dodać własny wcześniej (np. skryptem w `<head>`, zanim AInonim się załaduje) i
-  odczytać schowek pierwsza. Zatrzymanie chroni przed typowym autozapisem szkiców i edytorem, nie
-  przed stroną celowo przechwytującą wklejenia.
+- Listener rozszerzenia w fazie capture na `window` (`lib/content/paste-gate.ts`) skrypt treści
+  dodaje przy `document_start`, zanim wykona się jakikolwiek skrypt strony, więc jest pierwszy
+  także przed listenerem dodanym w `<head>`. Wyjątek: na karcie otwartej przed udzieleniem
+  dostępu do strony okienko rozszerzenia wstrzykuje skrypt do już załadowanej strony; do jej
+  przeładowania strona, która dodała własny listener, widzi schowek pierwsza. Wklejenie, zanim
+  sesja maskowania wystartuje (parsowanie dokumentu, odczyt ustawień), przechodzi bez zmian.
 - Gdy analiza się nie uda albo potrwa dłużej niż 10 s, nic nie zostaje wklejone, a pole o tym
   informuje. Ponowne wklejenie do tego samego pola w ciągu 5 s przechodzi bez maskowania: to
   świadoma decyzja użytkownika, jak przy wstrzymanej wysyłce. Gdy pole nie przyjmie zamaskowanego

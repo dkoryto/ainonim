@@ -37,7 +37,8 @@ export function createSiteScriptSync(api: Api): () => Promise<void> {
       // The chat sites have the manifest's script already.
       excludeMatches: [...CHAT_MATCH_PATTERNS],
       allFrames: true,
-      runAt: 'document_idle' as const,
+      // At document_start, so the paste gate comes before any page script (lib/content/paste-gate.ts).
+      runAt: 'document_start' as const,
       persistAcrossSessions: true,
     };
     if (existing.length > 0) await api.scripting.updateContentScripts([script]);

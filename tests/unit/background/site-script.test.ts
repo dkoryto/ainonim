@@ -78,6 +78,7 @@ describe('createSiteScriptSync', () => {
         matches: ['*://example.com/*'],
         excludeMatches: [...CHAT_MATCH_PATTERNS],
         allFrames: true,
+        runAt: 'document_start',
         persistAcrossSessions: true,
       }),
     ]);

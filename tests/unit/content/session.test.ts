@@ -48,6 +48,7 @@ const mocks = vi.hoisted(() => ({
   analyzeInConversation: vi.fn(),
   restoreText: vi.fn(),
   logMasking: vi.fn(() => Promise.resolve()),
+  pasteGate: vi.fn(),
 }));
 
 vi.mock('~/lib/content/masking', () => ({
@@ -74,6 +75,7 @@ vi.mock('~/lib/content/paste-mask', () => ({
     return mocks.stopPastes;
   },
 }));
+vi.mock('~/lib/content/paste-gate', () => ({ pasteGate: mocks.pasteGate }));
 vi.mock('~/lib/content/mask-command', () => ({
   watchMaskCommand: (options: unknown) => {
     mocks.watchMaskCommand(options);
@@ -95,7 +97,7 @@ vi.mock('~/lib/content/client', () => ({
 }));
 vi.mock('~/lib/content/log-client', () => ({ logMasking: mocks.logMasking }));
 
-const { analyzeInChat, declineToken, runContentScript, startOnPage } =
+const { analyzeInChat, declineToken, runContentScript, startContentScript, startOnPage } =
   await import('~/lib/content/session');
 
 const CHAT_URL = 'https://chatgpt.com/c/abc';
@@ -257,6 +259,55 @@ describe('runContentScript', () => {
     await flush();
     expect(mocks.observeMessages).toHaveBeenCalledTimes(1);
     expect(mocks.startMasking).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('startContentScript', () => {
+  /** The document as at document_start: still being parsed. */
+  function parsing(): () => void {
+    Object.defineProperty(document, 'readyState', { value: 'loading', configurable: true });
+    return () => {
+      Reflect.deleteProperty(document, 'readyState');
+    };
+  }
+
+  beforeEach(async () => {
+    await setSiteScope('all');
+  });
+
+  it('adds the paste gate at once and starts the rest once the document is parsed', async () => {
+    const parsed = parsing();
+    startContentScript(location.href, () => undefined);
+    expect(mocks.pasteGate).toHaveBeenCalledWith(window);
+    await flush();
+    expect(mocks.startMasking).not.toHaveBeenCalled();
+
+    parsed();
+    document.dispatchEvent(new Event('DOMContentLoaded'));
+    await flush();
+    expect(mocks.startMasking).toHaveBeenCalledTimes(1);
+
+    document.dispatchEvent(new Event('DOMContentLoaded'));
+    await flush();
+    expect(mocks.startMasking).toHaveBeenCalledTimes(1);
+  });
+
+  it('starts at once on a parsed document, as when the popup injects it', async () => {
+    startContentScript(location.href, () => undefined);
+    expect(mocks.pasteGate).toHaveBeenCalledWith(window);
+    await flush();
+    expect(mocks.startMasking).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not start once the extension went away while the document was parsed', async () => {
+    const parsed = parsing();
+    const context = new AbortController();
+    startContentScript(location.href, () => undefined, context.signal);
+    context.abort();
+    parsed();
+    document.dispatchEvent(new Event('DOMContentLoaded'));
+    await flush();
+    expect(mocks.startMasking).not.toHaveBeenCalled();
   });
 });
 

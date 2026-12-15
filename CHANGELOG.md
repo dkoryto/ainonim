@@ -15,6 +15,8 @@ wersje: [SemVer](https://semver.org/lang/pl/).
 
 ### Poprawione
 
+- „Maskuj przy wklejaniu” przejmuje wklejenie także przed stroną, która nasłuchuje wklejeń od
+  początku ładowania (skrypt w `<head>`): skrypt treści startuje przy `document_start`.
 - Po zmianie języka interfejsu ikona przy polu, panel i legendy przerysowują się w nowym języku
   bez przeładowania strony.
 
