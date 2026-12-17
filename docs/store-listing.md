@@ -40,7 +40,10 @@ Jak działa:
 • Ikona w rogu pola pokazuje, ile danych znaleziono. Kliknięcie otwiera panel z listą wartości.
 • W panelu zaznaczasz, co zamaskować, i dla każdej wartości wybierasz znacznik albo opis ogólny (np. sam rok zamiast pełnej daty). „Cofnij” przywraca tekst sprzed maskowania.
 • W czatach AI możesz włączyć maskowanie automatyczne przy wysyłce wiadomości.
+• Możesz włączyć maskowanie przy wklejaniu: tekst trafia do pola już zamaskowany. Skrót klawiszowy maskuje pole, w którym piszesz.
 • W odpowiedziach czatu i w wysłanych wiadomościach widzisz z powrotem oryginały zamiast znaczników; po najechaniu kursorem widać, co trafiło do modelu. Możesz też zostawić na ekranie znaczniki.
+• Przycisk przy odpowiedzi czatu kopiuje ją z oryginałami w miejscu znaczników.
+• Gdy dołączasz do czatu plik lub obraz, AInonim przypomina, że załączniki nie są sprawdzane.
 • Pola haseł, kart i kodów jednorazowych są pomijane.
 • Dla każdej strony wybierasz: ostrzegaj albo wyłączone. W ustawieniach wyłączysz kategorie, których nie chcesz wykrywać.
 • Dziennik maskowania zapisuje tylko liczby (kiedy, na jakiej stronie, ile danych jakiego rodzaju), nigdy samych danych. Można go wyeksportować do CSV, wydrukować jako raport albo wyłączyć.
@@ -229,7 +232,10 @@ How it works:
 • An icon in the field's corner shows how much data was found. Clicking it opens a panel listing the values.
 • In the panel you choose what to mask and, per value, a token or a general description (e.g. only the year instead of a full date). "Cofnij" (undo) brings back the text as it was.
 • In AI chats you can turn on automatic masking when a message is sent.
+• You can turn on masking on paste: the text reaches the field already masked. A keyboard shortcut masks the field you are typing in.
 • In chat answers and sent messages you see the originals again instead of the tokens; hovering shows what the model received. You can also keep the tokens on screen.
+• A button on a chat answer copies it with the originals in place of the tokens.
+• When you attach a file or image in a chat, AInonim reminds you that attachments are not checked.
 • Password, card and one-time-code fields are skipped.
 • Per site you choose: warn or off. In the settings you can switch off categories you do not want detected.
 • The masking log records only counts (when, on which site, how many values of which kind), never the data itself. It can be exported as CSV, printed as a report or switched off.

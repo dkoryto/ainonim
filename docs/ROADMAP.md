@@ -1,6 +1,6 @@
 # Plan rozwoju (Roadmap) AInonim
 
-Kamienie milowe od obecnej wersji `v0.7.0` do `v1.0.0`, ułożone według wartości dla użytkowników i
+Kamienie milowe od obecnej wersji `v0.8.0` do `v1.0.0`, ułożone według wartości dla użytkowników i
 firm (RODO, EU AI Act, kancelarie, biura rachunkowe, HR, działy IT) oraz nakładu prac.
 
 Każdy etap zakłada zachowanie zasad z [CONTRIBUTING.md](../CONTRIBUTING.md) (pokrycie testami,
