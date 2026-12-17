@@ -8,8 +8,62 @@ import re
 from bisect import bisect_left
 
 from polanon import CASED_TOKEN_PATTERN, Anonymizer, default_guards
+from polanon.guards.base import Guard
+from polanon.types import Span
 
-_guards = default_guards(with_ner=False)
+#: Credentials whose whole match is the secret, in formats polanon's SecretsGuard does not know.
+_MORE_SECRETS: tuple[re.Pattern[str], ...] = (
+    re.compile(r"\bASIA[0-9A-Z]{16}\b"),  # AWS temporary (STS) access key id
+    re.compile(r"\bwhsec_[A-Za-z0-9+/=]{24,}"),  # Stripe webhook signing secret
+    re.compile(r"\bnpm_[A-Za-z0-9]{36}\b"),  # npm access token
+    re.compile(r"\bhf_[A-Za-z0-9]{34,}\b"),  # Hugging Face token
+    re.compile(r"\bSG\.[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43}(?![A-Za-z0-9_-])"),  # SendGrid
+    re.compile(r"\bSK[0-9a-f]{32}\b"),  # Twilio API key
+    re.compile(r"(?<![\d:])\d{8,10}:AA[A-Za-z0-9_-]{33}(?![A-Za-z0-9_-])"),  # Telegram bot token
+    re.compile(  # Discord webhook
+        r"https://(?:ptb\.|canary\.)?discord(?:app)?\.com/api/webhooks/\d+/[A-Za-z0-9_-]+"
+    ),
+    re.compile(r"\bdo[opr]_v1_[a-f0-9]{64}\b"),  # DigitalOcean tokens
+    re.compile(r"\bshp(?:at|ca|pa|ss)_[a-fA-F0-9]{32}\b"),  # Shopify tokens
+)
+
+#: The key in an Azure connection string (`AccountKey=...;`, `SharedAccessKey=...;`), and the salt
+#: or pepper of a settings or .env file (`SESSION_SALT=...`): the value alone is the secret.
+_MORE_SECRET_VALUES: tuple[re.Pattern[str], ...] = (
+    re.compile(
+        r"(?<![A-Za-z0-9])(?:AccountKey|SharedAccessKey)=(?P<value>[A-Za-z0-9+/]{20,}={0,2})"
+    ),
+    # A value that starts with "$", "<", "{" or "%" is a reference such as ${SESSION_SALT}.
+    re.compile(r"(?i)(?<=[_-])(?:salt|pepper)\s*[:=]\s*[\"']?(?P<value>(?![$<{%])[^\s\"']{8,})"),
+)
+
+
+class MoreSecretsGuard(Guard):
+    """Secrets in formats polanon 0.4.5 does not recognise. Entity type is always ``SECRET``.
+
+    Like polanon's SecretsGuard, a match masks the whole secret with whatever lies inside it.
+    """
+
+    name = "ainonim-secrets"
+
+    def detect(self, text: str, enabled: set[str]) -> list[Span]:
+        """Return spans covering the credentials found in `text`."""
+        if "SECRET" not in enabled:
+            return []
+        spans = [
+            Span(match.start(), match.end(), "SECRET", 1.0, self.name)
+            for pattern in _MORE_SECRETS
+            for match in pattern.finditer(text)
+        ]
+        spans += [
+            Span(*match.span("value"), "SECRET", 0.9, self.name)
+            for pattern in _MORE_SECRET_VALUES
+            for match in pattern.finditer(text)
+        ]
+        return spans
+
+
+_guards = [*default_guards(with_ner=False), MoreSecretsGuard()]
 _anonymizer = Anonymizer(_guards)
 
 # polanon's own token format, with the optional grammatical case: `<OSOBA_1:dopełniacz>`.

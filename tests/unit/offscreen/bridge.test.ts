@@ -192,6 +192,70 @@ describe('switched-off categories', () => {
   });
 });
 
+describe('secret formats polanon does not know', () => {
+  // Fictitious values built at run time, so no token-shaped literal sits in the source for a
+  // secret scanner to flag.
+  const ALNUM = 'aB3dE5fG7hJ9kL2mN4pQ6rS8tU0vW1xY';
+  const run = (length: number, alphabet = ALNUM) =>
+    Array.from({ length }, (_, i) => alphabet[(i * 7) % alphabet.length]).join('');
+  const HEX = '0123456789abcdef';
+  const B64 = `${ALNUM}+/`;
+
+  it.each([
+    ['an AWS temporary key', 'ASIA' + run(16, 'ABCDEFGHJKLMNPQRSTUVWXYZ234567')],
+    ['a Stripe webhook secret', 'whsec_' + run(32)],
+    ['an npm token', 'npm_' + run(36)],
+    ['a Hugging Face token', 'hf_' + run(34)],
+    ['a SendGrid key', `SG.${run(22)}.${run(43)}`],
+    ['a Twilio API key', 'SK' + run(32, HEX)],
+    ['a Telegram bot token', `${run(10, '0123456789')}:AA${run(33)}`],
+    ['a Discord webhook', `https://discord.com/api/webhooks/${run(18, '0123456789')}/${run(68)}`],
+    ['a DigitalOcean token', 'dop_v1_' + run(64, HEX)],
+    ['a Shopify token', 'shpat_' + run(32, HEX)],
+  ])('masks %s whole', (_name, secret) => {
+    const text = `Klucz z konfiguracji: ${secret} (nie udostępniaj).`;
+    const result = analyze(text);
+
+    expect(found(text, result)).toEqual([['SECRET', secret]]);
+    expect(result.anonymized).toBe('Klucz z konfiguracji: <SEKRET_1> (nie udostępniaj).');
+  });
+
+  it.each([
+    ['an Azure storage account key', 'AccountKey', run(86, B64) + '=='],
+    ['an Azure Service Bus key', 'SharedAccessKey', run(43, B64) + '='],
+  ])('masks %s in a connection string', (_name, label, secret) => {
+    const text = `Endpoint=sb://acme.example/;${label}=${secret};EntityPath=queue`;
+
+    expect(found(text, analyze(text))).toEqual([['SECRET', secret]]);
+  });
+
+  it('masks the value of a salt in a settings file', () => {
+    const salt = run(24);
+    const text = `SESSION_SALT=${salt}`;
+
+    expect(found(text, analyze(text))).toEqual([['SECRET', salt]]);
+  });
+
+  it.each([
+    'from huggingface_hub import hf_hub_download, hf_hub_url',
+    'export npm_config_cache=/tmp/npm-cache',
+    'Spotkanie o 12:30, sala 4.',
+    'salt = os.urandom(16)',
+    'PASSWORD_SALT=${PASSWORD_SALT}',
+    'SKU: SK-2026-0042, zamówienie 17.',
+    'Numer zamówienia 123456789:AB-2026.',
+    'Klucz ASIA jest tymczasowy, ważny godzinę.',
+  ])('finds no secret in %j', (text) => {
+    expect(analyze(text).spans.filter((span) => span.entity_type === 'SECRET')).toEqual([]);
+  });
+
+  it('finds nothing of these with secrets switched off', () => {
+    const text = `Token: npm_${run(36)}`;
+
+    expect(found(text, analyze(text, {}, ['SECRET']))).toEqual([]);
+  });
+});
+
 interface GoldFile {
   entities: { value: string; type: string }[];
 }
