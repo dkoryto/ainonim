@@ -5,8 +5,15 @@ wersje: [SemVer](https://semver.org/lang/pl/).
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-17
+
 ### Dodane
 
+- Ostrzeżenie przy załącznikach: gdy w czacie AI dodajesz plik lub obraz (wybór pliku,
+  przeciągnięcie albo wklejenie), ikona przy polu przypomina, że AInonim sprawdza tylko tekst
+  wiadomości. Rozszerzenie odczytuje wyłącznie liczbę plików, nigdy ich nazw ani treści.
+- Przycisk „Kopiuj z oryginałami” w rogu odpowiedzi czatu: kopiuje ją z oryginałami w miejscu
+  znaczników, także odmienionymi i także przy wyświetlaniu „Znaczniki”.
 - „Maskuj przy wklejaniu” (zakładka „Ogólne”, domyślnie wyłączone): wklejany tekst trafia do pola
   dopiero po zamaskowaniu znalezionych danych, więc strona nie widzi oryginału. Gdy analiza się nie
   uda, nic nie zostaje wklejone; ponowne wklejenie w ciągu 5 s wkleja tekst bez maskowania.
@@ -371,7 +378,8 @@ Pierwsza wersja (MVP).
 - Mapowania znacznik → oryginał tylko w pamięci sesji service workera, z kontrolą dostępu per strona.
 - Testy jednostkowe i e2e, w tym test, że dane nie opuszczają przeglądarki; CI na GitHub Actions.
 
-[Unreleased]: https://github.com/dkoryto/ainonim/compare/v0.7.1...HEAD
+[Unreleased]: https://github.com/dkoryto/ainonim/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/dkoryto/ainonim/compare/v0.7.1...v0.8.0
 [0.7.1]: https://github.com/dkoryto/ainonim/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/dkoryto/ainonim/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/dkoryto/ainonim/compare/v0.5.3...v0.6.0

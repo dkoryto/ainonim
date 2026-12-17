@@ -6,7 +6,7 @@ przeszły przez maskowanie, zgłoś to prywatnie.
 
 ## Jak zgłosić
 
-- Napisz na **[e-mail kontaktowy]**.
+- Napisz na [dariusz@koryto.eu](mailto:dariusz@koryto.eu).
 - Nie zakładaj publicznego zgłoszenia (issue) ani dyskusji dla problemu, który nie jest jeszcze
   naprawiony: opisałoby publicznie, jak obejść ochronę, zanim użytkownicy dostaną poprawkę.
 - Opisz, co się dzieje i jak to powtórzyć: wersja rozszerzenia i Chrome, strona (lub lokalny plik
@@ -54,7 +54,7 @@ AInonim is meant to keep personal data typed into a text field from reaching an 
 without the user knowing. If you find a vulnerability in the extension, or a way to get personal
 data past the masking, please report it privately.
 
-**How to report.** Write to **[e-mail kontaktowy]**. Do not open a public issue or discussion for a
+**How to report.** Write to [dariusz@koryto.eu](mailto:dariusz@koryto.eu). Do not open a public issue or discussion for a
 problem that is not fixed yet. Include the extension and Chrome versions, the page (or a local HTML
 file) and the exact text or steps. Use fictitious data only; never send real personal data.
 
