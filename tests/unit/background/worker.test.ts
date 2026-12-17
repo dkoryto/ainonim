@@ -111,7 +111,7 @@ describe('handleContentRequest', () => {
     expect(response).toMatchObject({ id: 'r1', ok: true, result: analyzeResult });
     expect(deps.sent).toEqual([
       { type: 'ainonim/offscreen-ready', id: 'r1' },
-      { type: 'ainonim/offscreen-analyze', id: 'r1', text: 'Jan', mapping: {} },
+      { type: 'ainonim/offscreen-analyze', id: 'r1', text: 'Jan', mapping: {}, disabled: [] },
     ]);
   });
 
@@ -447,6 +447,17 @@ describe('handleContentRequest with detection settings', () => {
     expect(conversations.get(key)).toEqual({
       '<OSOBA_1>': 'Anna Nowak',
       '<SLOWO_1>': 'Projekt Feniks',
+    });
+  });
+
+  it('tells the engine which categories are switched off', async () => {
+    const deps = fakeWorker({ result: engineResult }, undefined, rules(['EMAIL', 'PHONE'], []));
+
+    await settle(handleContentRequest({ ...analyze, text }, deps, PAGE));
+
+    expect(deps.sent.at(-1)).toMatchObject({
+      type: 'ainonim/offscreen-analyze',
+      disabled: ['EMAIL', 'PHONE'],
     });
   });
 

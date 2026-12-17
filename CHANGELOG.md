@@ -5,6 +5,14 @@ wersje: [SemVer](https://semver.org/lang/pl/).
 
 ## [Unreleased]
 
+### Poprawione
+
+- Wyłączona kategoria nie przepuszcza już danych z innych kategorii. Wyłączone kategorie były
+  pomijane dopiero po analizie, więc wartość odczytana jako jej część znikała razem z nią: przy
+  wyłączonym „e-mailu” hasło w adresie bazy danych (`postgres://app:hasło@serwer`) trafiało do
+  pola jawnie. Teraz wyłączonych kategorii w ogóle się nie wykrywa, a hasło jest maskowane jako
+  sekret.
+
 ## [0.8.0] - 2026-12-17
 
 ### Dodane

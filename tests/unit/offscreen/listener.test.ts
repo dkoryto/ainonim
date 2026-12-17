@@ -31,7 +31,13 @@ describe('createOffscreenListener', () => {
     const { handle, sendResponse, listener } = setup();
 
     const result = listener(
-      { type: 'ainonim/offscreen-analyze', id: 'a', text: 'Jan Kowalski', mapping: {} },
+      {
+        type: 'ainonim/offscreen-analyze',
+        id: 'a',
+        text: 'Jan Kowalski',
+        mapping: {},
+        disabled: [],
+      },
       CONTENT_SCRIPT,
       sendResponse,
     );

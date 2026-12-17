@@ -101,10 +101,14 @@ async function startEngine(id: string, deps: WorkerDeps): Promise<ReadyResponse>
   return response;
 }
 
-function toOffscreen(request: AnalyzeRequest | RestoreRequest, mapping: Mapping): OffscreenRequest {
+function toOffscreen(
+  request: AnalyzeRequest | RestoreRequest,
+  mapping: Mapping,
+  disabled: readonly string[],
+): OffscreenRequest {
   const { id, text } = request;
   return request.type === 'ainonim/analyze'
-    ? { type: 'ainonim/offscreen-analyze', id, text, mapping }
+    ? { type: 'ainonim/offscreen-analyze', id, text, mapping, disabled: [...disabled] }
     : { type: 'ainonim/offscreen-restore', id, text, mapping };
 }
 
@@ -126,11 +130,13 @@ async function runEngine<R extends AnalyzeRequest | RestoreRequest>(
   request: R,
   mapping: Mapping,
   deps: WorkerDeps,
+  disabled?: readonly string[],
 ): Promise<R extends AnalyzeRequest ? AnalyzeResponse : RestoreResponse>;
 async function runEngine(
   request: AnalyzeRequest | RestoreRequest,
   mapping: Mapping,
   deps: WorkerDeps,
+  disabled: readonly string[] = [],
 ): Promise<AnalyzeResponse | RestoreResponse> {
   const { id } = request;
   try {
@@ -147,7 +153,9 @@ async function runEngine(
     }
 
     const response = await withTimeout(
-      stage('worker:offscreen-request', () => deps.sendToOffscreen(toOffscreen(request, mapping))),
+      stage('worker:offscreen-request', () =>
+        deps.sendToOffscreen(toOffscreen(request, mapping, disabled)),
+      ),
       REQUEST_TIMEOUT_MS,
       `The anonymization engine did not answer within ${seconds(REQUEST_TIMEOUT_MS)} s.`,
     );
@@ -172,7 +180,10 @@ async function runEngine(
 
 /**
  * Analysis with the user's detection settings applied, so spans of switched-off categories never
- * reach the content script or a stored mapping, and custom words get their tokens.
+ * reach the content script or a stored mapping, and custom words get their tokens. The engine
+ * leaves the switched-off categories out of detection itself: dropped only afterwards, a span
+ * could take with it a value inside it (a password read as part of an e-mail address). The
+ * refinement drops them again, for the values of earlier tokens the engine finds on its own.
  */
 async function analyze(
   request: AnalyzeRequest,
@@ -186,7 +197,7 @@ async function analyze(
     // Analysing without them could leave the user's own words unmasked.
     return failure(request.id, 'engine', 'The detection settings could not be read.');
   }
-  const response = await runEngine(request, mapping, deps);
+  const response = await runEngine(request, mapping, deps, [...rules.disabled]);
   if (!response.ok) return response;
   return { ...response, result: refineResult(request.text, mapping, response.result, rules) };
 }

@@ -12,7 +12,7 @@ import { describeError } from '~/lib/shared/timeout';
 
 /** The functions of python/ainonim_bridge.py, loaded into Pyodide. */
 export interface Engine {
-  analyze: (text: string, mappingJson: string) => string;
+  analyze: (text: string, mappingJson: string, disabledJson: string) => string;
   restore: (text: string, mappingJson: string) => string;
   /** Time it took to load Pyodide and polanon, in milliseconds. */
   loadMs: number;
@@ -41,7 +41,8 @@ async function run(engine: Promise<Engine>, request: OffscreenRequest): Promise<
 
   if (request.type === 'ainonim/offscreen-analyze') {
     const started = performance.now();
-    const result = parseAnalyzeResult(loaded.analyze(request.text, mappingJson));
+    const disabledJson = JSON.stringify(request.disabled);
+    const result = parseAnalyzeResult(loaded.analyze(request.text, mappingJson, disabledJson));
     const analyzeMs = performance.now() - started;
     return { id, ok: true, result, analyzeMs, loadMs: loaded.loadMs };
   }

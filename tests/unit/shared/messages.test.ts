@@ -88,7 +88,7 @@ describe('isContentRequest', () => {
     ['a numeric id', { type: 'ainonim/analyze', id: 1, text: 'a' }],
     [
       'an offscreen request',
-      { type: 'ainonim/offscreen-analyze', id: '1', text: 'a', mapping: {} },
+      { type: 'ainonim/offscreen-analyze', id: '1', text: 'a', mapping: {}, disabled: [] },
     ],
     [
       'a conversation key with a mapping',
@@ -113,13 +113,25 @@ describe('isOffscreenRequest', () => {
   it('accepts the three offscreen operations and nothing from content scripts', () => {
     const messages = [
       { type: 'ainonim/offscreen-ready', id: '1' },
-      { type: 'ainonim/offscreen-analyze', id: '1', text: 'a', mapping: {} },
+      { type: 'ainonim/offscreen-analyze', id: '1', text: 'a', mapping: {}, disabled: ['EMAIL'] },
       { type: 'ainonim/offscreen-restore', id: '1', text: 'a', mapping: {} },
       { type: 'ainonim/analyze', id: '1', text: 'a', mapping: {} },
       { type: 'ainonim/offscreen-restore', id: '1', text: 'a' },
+      { type: 'ainonim/offscreen-analyze', id: '1', text: 'a', mapping: {} },
+      { type: 'ainonim/offscreen-analyze', id: '1', text: 'a', mapping: {}, disabled: [1] },
+      { type: 'ainonim/offscreen-analyze', id: '1', text: 'a', mapping: {}, disabled: 'EMAIL' },
     ];
 
-    expect(messages.map(isOffscreenRequest)).toEqual([true, true, true, false, false]);
+    expect(messages.map(isOffscreenRequest)).toEqual([
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+    ]);
   });
 });
 
