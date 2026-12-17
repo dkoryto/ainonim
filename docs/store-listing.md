@@ -154,8 +154,8 @@ Chromium do testów zawsze ma angielski język interfejsu.
 3. `screenshot-3-popup.png`: popup nad czatem: tryb dla strony, tryb maskowania (ręcznie, przy
    wysyłce, przy pisaniu), wyświetlanie i „Zapamiętane dane” tej rozmowy z „Usuń” i „Usuń wszystko”.
    Podpis: „Wszystko pod ręką, zapamiętane dane usuniesz jednym kliknięciem”.
-4. `screenshot-4-options.png`: ustawienia, zakładka „Ogólne”: trzy tryby maskowania i wyświetlanie
-   odpowiedzi.
+4. `screenshot-4-options.png`: ustawienia, zakładka „Ogólne”: trzy tryby maskowania, „Maskuj przy
+   wklejaniu” i skrót klawiszowy.
    Podpis: „Maskowanie ręczne albo automatyczne: przy wysyłce lub podczas pisania”.
 5. `screenshot-5-categories.png`: zakładka „Kategorie”: które rodzaje danych wykrywać i na co je
    zamieniać (znacznik albo opis ogólny).
