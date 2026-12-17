@@ -38,9 +38,10 @@ describe('createEngineHandler', () => {
       id: '1',
       text: 'Jan',
       mapping,
+      disabled: ['EMAIL', 'PHONE'],
     });
 
-    expect(engine.analyze).toHaveBeenCalledWith('Jan', '{"<OSOBA_1>":"Jan"}');
+    expect(engine.analyze).toHaveBeenCalledWith('Jan', '{"<OSOBA_1>":"Jan"}', '["EMAIL","PHONE"]');
     expect(response).toMatchObject({ id: '1', ok: true, loadMs: 1400 });
   });
 
@@ -68,6 +69,7 @@ describe('createEngineHandler', () => {
       id: '1',
       text: 'a'.repeat(MAX_TEXT_LENGTH + 1),
       mapping: {},
+      disabled: [],
     });
 
     expect(response).toMatchObject({ ok: false, code: 'too-long' });
@@ -120,6 +122,7 @@ describe('createEngineHandler', () => {
       id: '1',
       text: 'a',
       mapping: {},
+      disabled: [],
     });
 
     expect(response).toMatchObject({
@@ -161,6 +164,7 @@ describe('createEngineHandler', () => {
       id: '1',
       text: 'Jan Kowalski 50810112354',
       mapping: {},
+      disabled: [],
     });
 
     expect(logged).toHaveBeenCalledWith('ainonim engine error:', 'Error');

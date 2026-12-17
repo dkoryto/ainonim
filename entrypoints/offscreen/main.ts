@@ -8,6 +8,7 @@ import { createOffscreenListener } from '~/lib/offscreen/listener';
 import { POLANON_WHEEL, PYODIDE_DIR, PYODIDE_LOCK_FILE } from '~/lib/offscreen/runtime-files';
 
 type BridgeFunction = (text: string, mappingJson: string) => string;
+type AnalyzeFunction = (text: string, mappingJson: string, disabledJson: string) => string;
 
 function packageUrl(path: string): string {
   return browser.runtime.getURL(`/${path}` as '/');
@@ -32,7 +33,7 @@ async function loadEngine(): Promise<Engine> {
   const namespace = pyodide.toPy({}) as InstanceType<PyodideAPI['ffi']['PyDict']>;
   pyodide.runPython(bridgeSource, { globals: namespace });
   return {
-    analyze: namespace.get('analyze') as BridgeFunction,
+    analyze: namespace.get('analyze') as AnalyzeFunction,
     restore: namespace.get('restore') as BridgeFunction,
     loadMs: performance.now() - started,
   };

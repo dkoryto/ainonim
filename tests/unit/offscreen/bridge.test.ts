@@ -8,6 +8,7 @@ import { type AnalyzeResult, type Span, parseAnalyzeResult } from '~/lib/shared/
 import { POLANON_WHEEL } from '~/lib/offscreen/runtime-files';
 
 type BridgeFunction = (text: string, mappingJson: string) => string;
+type AnalyzeFunction = (text: string, mappingJson: string, disabledJson?: string) => string;
 
 const fixtures = join(import.meta.dirname, '../../fixtures/benchmarks');
 const documents = readdirSync(join(fixtures, 'samples'))
@@ -15,12 +16,19 @@ const documents = readdirSync(join(fixtures, 'samples'))
   .map((name) => name.slice(0, -'.txt'.length))
   .sort();
 
-let analyzeJson: BridgeFunction;
+let analyzeJson: AnalyzeFunction;
 let restore: BridgeFunction;
 
-function analyze(text: string, mapping: Record<string, string> = {}): AnalyzeResult {
-  return parseAnalyzeResult(analyzeJson(text, JSON.stringify(mapping)));
+function analyze(
+  text: string,
+  mapping: Record<string, string> = {},
+  disabled: string[] = [],
+): AnalyzeResult {
+  return parseAnalyzeResult(analyzeJson(text, JSON.stringify(mapping), JSON.stringify(disabled)));
 }
+
+const found = (text: string, result: AnalyzeResult) =>
+  result.spans.map((span) => [span.entity_type, text.slice(span.start, span.end)]);
 
 function readFixture(...path: string[]): string {
   return readFileSync(join(fixtures, ...path), 'utf-8');
@@ -38,7 +46,7 @@ beforeAll(async () => {
       globals: namespace,
     },
   );
-  analyzeJson = namespace.get('analyze') as BridgeFunction;
+  analyzeJson = namespace.get('analyze') as AnalyzeFunction;
   restore = namespace.get('restore') as BridgeFunction;
 }, 60_000);
 
@@ -142,6 +150,45 @@ describe('mapping and restore', () => {
   it('rejects a mapping that is not an object of strings', () => {
     expect(() => analyzeJson('Jan Kowalski', '[]')).toThrow('mapping_json');
     expect(() => restore('<OSOBA_1>', '{"<OSOBA_1>": 1}')).toThrow('mapping_json');
+  });
+});
+
+describe('switched-off categories', () => {
+  // polanon keeps one of two overlapping detections: the password is read as part of an e-mail.
+  const url = 'DATABASE_URL=postgres://app:Xk92mPqL7vRt3nWs@db.internal:5432/app';
+
+  it('reads a password in a database URL as part of an e-mail address', () => {
+    expect(found(url, analyze(url))).toEqual([['EMAIL', 'Xk92mPqL7vRt3nWs@db.internal']]);
+  });
+
+  it('still masks that password with e-mail addresses switched off', () => {
+    const result = analyze(url, {}, ['EMAIL']);
+
+    expect(found(url, result)).toEqual([['SECRET', 'Xk92mPqL7vRt3nWs']]);
+    expect(result.anonymized).not.toContain('Xk92mPqL7vRt3nWs');
+  });
+
+  it('detects nothing of a switched-off category', () => {
+    const text = 'Jan Kowalski, PESEL 50810112354, jan.kowalski@example.com';
+
+    expect(found(text, analyze(text, {}, ['PERSON', 'EMAIL']))).toEqual([['PESEL', '50810112354']]);
+  });
+
+  it("ignores types polanon does not know, such as the extension's own", () => {
+    const text = 'Jan Kowalski, PESEL 50810112354';
+
+    expect(analyze(text, {}, ['CUSTOM', 'NO_SUCH_TYPE'])).toEqual(analyze(text));
+  });
+
+  it('defaults to nothing switched off, as the fixtures script calls it', () => {
+    const text = 'Jan Kowalski, PESEL 50810112354';
+
+    expect(parseAnalyzeResult(analyzeJson(text, '{}'))).toEqual(analyze(text));
+  });
+
+  it('rejects a list that is not an array of strings', () => {
+    expect(() => analyzeJson('Jan Kowalski', '{}', '{"EMAIL": true}')).toThrow('disabled_json');
+    expect(() => analyzeJson('Jan Kowalski', '{}', '[1]')).toThrow('disabled_json');
   });
 });
 
