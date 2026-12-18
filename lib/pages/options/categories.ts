@@ -42,16 +42,18 @@ export const CATEGORY_GROUPS: readonly { id: GroupId; types: readonly string[] }
   { id: 'contact', types: ['EMAIL', 'PHONE', 'LINK'] },
   { id: 'places', types: ['ADDRESS', 'POSTAL_CODE', 'LOCATION'] },
   { id: 'finance', types: ['IBAN', 'BANK_ACCOUNT', 'CREDIT_CARD'] },
+  { id: 'secrets', types: ['SECRET'] },
   { id: 'dates', types: ['DATE', 'BIRTH_DATE'] },
-  { id: 'technical', types: ['IP_ADDRESS', 'MAC_ADDRESS', 'SECRET'] },
+  { id: 'technical', types: ['IP_ADDRESS', 'MAC_ADDRESS'] },
   { id: 'other', types: ['OTHER'] },
 ];
 
 /** The groups as shown: only known types, and every known type in one of them. */
-export function categoryGroups(): { title: string; types: string[] }[] {
+export function categoryGroups(): { id: GroupId; title: string; types: string[] }[] {
   const grouped = new Set(CATEGORY_GROUPS.flatMap((group) => group.types));
   const rest = ENGINE_ENTITY_TYPES.filter((entityType) => !grouped.has(entityType));
   return CATEGORY_GROUPS.map((group) => ({
+    id: group.id,
     title: t().detection.groups[group.id],
     types: [
       ...group.types.filter((entityType) => ENGINE_ENTITY_TYPES.includes(entityType)),
@@ -122,6 +124,9 @@ function categoryFieldsets(
   const groups = categoryGroups().map((group) => {
     const fieldset = make(doc, 'fieldset', 'categories');
     fieldset.append(make(doc, 'legend', undefined, group.title));
+    // Unlike the other groups, switching secrets off is rarely what the user means.
+    if (group.id === 'secrets')
+      fieldset.append(make(doc, 'p', 'hint', t().detection.categories.secretsHint));
     for (const entityType of group.types) {
       const box = make(doc, 'input');
       box.type = 'checkbox';
