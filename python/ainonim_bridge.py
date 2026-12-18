@@ -9,6 +9,7 @@ from bisect import bisect_left
 
 from polanon import CASED_TOKEN_PATTERN, Anonymizer, default_guards
 from polanon.guards.base import Guard
+from polanon.guards.secrets import SecretsGuard
 from polanon.types import Span
 
 #: Credentials whose whole match is the secret, in formats polanon's SecretsGuard does not know.
@@ -63,7 +64,58 @@ class MoreSecretsGuard(Guard):
         return spans
 
 
-_guards = [*default_guards(with_ner=False), MoreSecretsGuard()]
+#: What stands in a secret's place in code, a template or an example, starting where polanon's
+#: value starts: `${DB_PASSWORD}`, `$DB_PASSWORD`, `%DB_PASSWORD%`, `{{ db_password }}`,
+#: `{db_password}`, `<twój token>`, `os.environ['API_KEY']`, `process.env.TOKEN`. A shell variable
+#: is all capitals, so a password such as `$ecret2026` is still masked.
+_REFERENCE = re.compile(
+    r"\$\{[^}\n]{1,100}\}"
+    r"|\$[A-Z_][A-Z0-9_]*(?![A-Za-z0-9_])"
+    r"|%[A-Za-z_][A-Za-z0-9_]*%"
+    r"|\{\{[^}\n]{1,100}\}\}"
+    r"|\{[A-Za-z_][\w.]*\}"
+    r"|<[^<>\n]{1,40}>"
+    # An environment lookup, with the rest of the expression: the key and any call around it.
+    r"|(?:(?:os\.environ|process\.env|import\.meta\.env)(?![A-Za-z0-9_])"
+    r"|(?:os\.getenv|getenv|System\.getenv|ENV\.fetch)\(|ENV\[)\S*"
+)
+
+#: Values that mean "no secret here": `password: null`, `secret = None`.
+_EMPTY_VALUES = frozenset({"null", "none", "nil", "undefined", "true", "false"})
+
+
+def _is_reference(text: str, span: Span) -> bool:
+    """Return whether `span` holds a reference to a secret or an empty value, not the secret.
+
+    polanon's value ends at a space or a quote, so `<twój token>` gives the span `<twój` and
+    `os.environ['API_KEY']` gives `os.environ[`: the reference is matched from the span's start
+    and must reach at least its end.
+    """
+    if text[span.start : span.end].lower() in _EMPTY_VALUES:
+        return True
+    match = _REFERENCE.match(text, span.start)
+    return match is not None and match.end() >= span.end
+
+
+class CodeAwareSecretsGuard(SecretsGuard):
+    """polanon's SecretsGuard without the references to a secret that code and templates hold.
+
+    `password: ${DB_PASSWORD}` names where the password comes from; masking it hides nothing and
+    makes the code the assistant sees harder to read.
+    """
+
+    def detect(self, text: str, enabled: set[str]) -> list[Span]:
+        """Return polanon's spans, less those that are references."""
+        return [span for span in super().detect(text, enabled) if not _is_reference(text, span)]
+
+
+_guards = [
+    *(
+        CodeAwareSecretsGuard() if type(guard) is SecretsGuard else guard
+        for guard in default_guards(with_ner=False)
+    ),
+    MoreSecretsGuard(),
+]
 _anonymizer = Anonymizer(_guards)
 
 # polanon's own token format, with the optional grammatical case: `<OSOBA_1:dopełniacz>`.

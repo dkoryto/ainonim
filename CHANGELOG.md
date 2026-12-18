@@ -19,6 +19,11 @@ wersje: [SemVer](https://semver.org/lang/pl/).
   wyłączonym „e-mailu” hasło w adresie bazy danych (`postgres://app:hasło@serwer`) trafiało do
   pola jawnie. Teraz wyłączonych kategorii w ogóle się nie wykrywa, a hasło jest maskowane jako
   sekret.
+- Odwołania do sekretów w kodzie i szablonach nie są już maskowane jako sekrety: zmienne
+  (`${DB_PASSWORD}`, `$DB_PASSWORD`, `%DB_PASSWORD%`), szablony (`{{ db_password }}`), miejsca do
+  uzupełnienia (`<twój token>`), odczyty zmiennych środowiskowych (`os.environ['API_KEY']`,
+  `process.env.TOKEN`, `os.getenv(…)`) i puste wartości (`password: null`). Zakrywały kod, a nie
+  ukrywały żadnego hasła.
 
 ## [0.8.0] - 2026-12-17
 
