@@ -117,9 +117,12 @@ Pełne wideo demonstracyjne (1080p, 56 s, bez dźwięku):
 
 Dopóki AInonim nie jest w Chrome Web Store, instaluje się go jako rozszerzenie rozpakowane:
 
-1. Zbuduj paczkę: `npm ci && npm run build` (wynik w `.output/chrome-mv3`).
+1. Pobierz `ainonim-<wersja>-chrome.zip` z
+   [najnowszego wydania](https://github.com/dkoryto/ainonim/releases/latest) i rozpakuj go do
+   osobnego folderu. Albo zbuduj paczkę sam: `npm ci && npm run build` (wynik w
+   `.output/chrome-mv3`).
 2. Otwórz `chrome://extensions`, włącz „Tryb dewelopera”.
-3. „Załaduj rozpakowane” → wskaż folder `.output/chrome-mv3`.
+3. „Załaduj rozpakowane” → wskaż rozpakowany folder (albo `.output/chrome-mv3`).
 4. Odśwież otwarte karty.
 
 Rozszerzenie rozpakowane nie aktualizuje się samo. Po każdej nowej wersji kliknij „Załaduj
