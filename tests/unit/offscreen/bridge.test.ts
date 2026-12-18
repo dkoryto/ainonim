@@ -256,6 +256,55 @@ describe('secret formats polanon does not know', () => {
   });
 });
 
+describe('references to a secret in code and templates', () => {
+  const secrets = (text: string) =>
+    found(text, analyze(text)).filter(([type]) => type === 'SECRET');
+
+  it.each([
+    'password: ${DB_PASSWORD}',
+    'DATABASE_URL=postgres://app:${DB_PASS}@db.internal/app',
+    'password: "${DB_PASSWORD}"',
+    'token: ${{ secrets.DEPLOY_TOKEN }}',
+    'DB_PASSWORD=$POSTGRES_PASSWORD',
+    'set PASSWORD=%DB_PASSWORD%',
+    'password: {{ vault_db_password }}',
+    'password = {db_password}',
+    'Ustaw token: <twój token> w nagłówku.',
+    'API_KEY=<API_KEY>',
+    "api_key = os.environ['API_KEY']",
+    'api_key = os.environ.get("API_KEY")',
+    'token = os.getenv("GITHUB_TOKEN")',
+    'const apiKey = process.env.OPENAI_API_KEY;',
+    'const token = import.meta.env.VITE_TOKEN;',
+    'String password = System.getenv("DB_PASSWORD");',
+    "token = ENV['GITHUB_TOKEN']",
+    'token = ENV.fetch("GITHUB_TOKEN")',
+    'password: null',
+    'password = None',
+    'secret: undefined',
+  ])('finds no secret in %j', (text) => {
+    expect(secrets(text)).toEqual([]);
+  });
+
+  it.each([
+    ['a password that starts with a dollar', 'password: $ecret2026', '$ecret2026'],
+    ['a variable name with a value after it', 'password: $DB_pass2026', '$DB_pass2026'],
+    ['a password in angle-bracket markup', 'hasło: <b>Zima2026</b>', '<b>Zima2026</b>'],
+    ['a password that starts with ENV', 'password: ENV-2026-x', 'ENV-2026-x'],
+    ['a password that contains a word like null', 'password: nullified9', 'nullified9'],
+    ['the default value of a variable', 'password: ${DB_PASS:-Zima2026!}', '${DB_PASS:-Zima2026!}'],
+    ['a password in angle brackets', 'password: <Zima2026!>', '<Zima2026!>'],
+    ['a password in braces', 'password: {Zima2026}', '{Zima2026}'],
+    [
+      'a fallback after an environment lookup',
+      'password: process.env.DB_PASS||Zima2026!',
+      'process.env.DB_PASS||Zima2026!',
+    ],
+  ])('still masks %s', (_name, text, secret) => {
+    expect(secrets(text)).toEqual([['SECRET', secret]]);
+  });
+});
+
 interface GoldFile {
   entities: { value: string; type: string }[];
 }
