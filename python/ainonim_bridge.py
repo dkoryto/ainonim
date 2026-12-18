@@ -66,18 +66,23 @@ class MoreSecretsGuard(Guard):
 
 #: What stands in a secret's place in code, a template or an example, starting where polanon's
 #: value starts: `${DB_PASSWORD}`, `$DB_PASSWORD`, `%DB_PASSWORD%`, `{{ db_password }}`,
-#: `{db_password}`, `<twój token>`, `os.environ['API_KEY']`, `process.env.TOKEN`. A shell variable
-#: is all capitals, so a password such as `$ecret2026` is still masked.
+#: `{db_password}`, `<twój token>`, `os.environ['API_KEY']`, `process.env.TOKEN`. Only names fit
+#: inside: a shell variable is all capitals, a placeholder holds letters and spaces, `{name}` has
+#: no digits, a variable's default (`${DB_PASS:-...}`) is not a name, and an environment lookup
+#: ends at its key. So `$ecret2026`, `<Zima2026!>`, `{Zima2026}` and `process.env.X||Zima2026!`
+#: are still masked.
+_KEY = r"""(?:["'][A-Za-z_]\w*["'])"""
 _REFERENCE = re.compile(
-    r"\$\{[^}\n]{1,100}\}"
+    r"\$\{[A-Za-z_]\w*\}"
     r"|\$[A-Z_][A-Z0-9_]*(?![A-Za-z0-9_])"
-    r"|%[A-Za-z_][A-Za-z0-9_]*%"
-    r"|\{\{[^}\n]{1,100}\}\}"
-    r"|\{[A-Za-z_][\w.]*\}"
-    r"|<[^<>\n]{1,40}>"
-    # An environment lookup, with the rest of the expression: the key and any call around it.
-    r"|(?:(?:os\.environ|process\.env|import\.meta\.env)(?![A-Za-z0-9_])"
-    r"|(?:os\.getenv|getenv|System\.getenv|ENV\.fetch)\(|ENV\[)\S*"
+    r"|%[A-Za-z_]\w*%"
+    r"|\{\{\s*[A-Za-z_][\w.]*\s*\}\}"
+    r"|\{[A-Za-z_]+\}"
+    r"|<[^\W\d](?:[^\W\d]|[ -]){0,39}>"
+    r"|(?:os\.environ|process\.env|import\.meta\.env)"
+    rf"(?:\.get\({_KEY}\)|\[{_KEY}\]|\.[A-Za-z_]\w*(?![\w.(]))"
+    rf"|(?:os\.getenv|getenv|System\.getenv|ENV\.fetch)\({_KEY}\)"
+    rf"|ENV\[{_KEY}\]"
 )
 
 #: Values that mean "no secret here": `password: null`, `secret = None`.

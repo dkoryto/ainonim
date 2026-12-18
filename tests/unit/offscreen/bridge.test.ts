@@ -292,6 +292,14 @@ describe('references to a secret in code and templates', () => {
     ['a password in angle-bracket markup', 'hasło: <b>Zima2026</b>', '<b>Zima2026</b>'],
     ['a password that starts with ENV', 'password: ENV-2026-x', 'ENV-2026-x'],
     ['a password that contains a word like null', 'password: nullified9', 'nullified9'],
+    ['the default value of a variable', 'password: ${DB_PASS:-Zima2026!}', '${DB_PASS:-Zima2026!}'],
+    ['a password in angle brackets', 'password: <Zima2026!>', '<Zima2026!>'],
+    ['a password in braces', 'password: {Zima2026}', '{Zima2026}'],
+    [
+      'a fallback after an environment lookup',
+      'password: process.env.DB_PASS||Zima2026!',
+      'process.env.DB_PASS||Zima2026!',
+    ],
   ])('still masks %s', (_name, text, secret) => {
     expect(secrets(text)).toEqual([['SECRET', secret]]);
   });
