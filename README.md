@@ -70,7 +70,9 @@ Pełne wideo demonstracyjne (1080p, 56 s, bez dźwięku):
 - **Wykrywanie polskich danych** w każdym polu tekstowym: imiona i nazwiska
   (także w odmianie), PESEL, NIP, REGON, KRS, dowód osobisty, paszport, IBAN, karty płatnicze,
   adresy, kody pocztowe, telefony, e-maile, daty urodzenia, tablice rejestracyjne, VIN, adresy IP
-  i inne. Pola haseł, kart płatniczych i kodów jednorazowych są pomijane.
+  i inne, a także sekrety: klucze API i tokeny (m.in. AWS, GitHub, OpenAI, Stripe, Slack, npm),
+  JWT, klucze prywatne, hasła w plikach ustawień i connection stringach. Pola haseł, kart
+  płatniczych i kodów jednorazowych są pomijane.
 - **Gdzie działa**: domyślnie w obsługiwanych czatach AI, bez dodatkowych uprawnień. Na pozostałych
   stronach po zgodzie użytkownika: „Na wszystkich stronach” (Chrome pyta o dostęp do wszystkich
   stron) albo „Tylko wybrane strony” (pyta o każdą dodaną stronę osobno).

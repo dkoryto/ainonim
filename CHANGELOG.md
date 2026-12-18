@@ -5,6 +5,13 @@ wersje: [SemVer](https://semver.org/lang/pl/).
 
 ## [Unreleased]
 
+### Dodane
+
+- Więcej rodzajów sekretów: tymczasowe klucze AWS (`ASIA…`), sekrety webhooków Stripe, tokeny npm,
+  Hugging Face, SendGrid, Twilio, Telegram, DigitalOcean i Shopify, webhooki Discorda, klucze w
+  connection stringach Azure (`AccountKey=`, `SharedAccessKey=`) oraz sole i „pieprz” w plikach
+  ustawień (`SESSION_SALT=`). Maskowane jako `<SEKRET_n>`, jak pozostałe sekrety.
+
 ### Poprawione
 
 - Wyłączona kategoria nie przepuszcza już danych z innych kategorii. Wyłączone kategorie były
