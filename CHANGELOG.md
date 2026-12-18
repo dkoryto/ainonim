@@ -11,6 +11,8 @@ wersje: [SemVer](https://semver.org/lang/pl/).
   Hugging Face, SendGrid, Twilio, Telegram, DigitalOcean i Shopify, webhooki Discorda, klucze w
   connection stringach Azure (`AccountKey=`, `SharedAccessKey=`) oraz sole i „pieprz” w plikach
   ustawień (`SESSION_SALT=`). Maskowane jako `<SEKRET_n>`, jak pozostałe sekrety.
+- Osobna grupa „Sekrety i klucze API” w zakładce „Kategorie”, z opisem, co obejmuje. Sekrety
+  były dotąd schowane w grupie „Techniczne”.
 
 ### Poprawione
 

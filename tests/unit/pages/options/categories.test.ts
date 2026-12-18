@@ -55,6 +55,30 @@ describe('mountCategories', () => {
     );
   });
 
+  it('gives secrets a group of their own, with what it covers', async () => {
+    await mountCategories(panel);
+
+    const fieldset = boxes(panel)
+      .find((box) => box.value === 'SECRET')
+      ?.closest('fieldset');
+    expect(fieldset?.querySelector('legend')?.textContent).toBe('Sekrety i klucze API');
+    expect([...(fieldset?.querySelectorAll('input') ?? [])].map((box) => box.value)).toEqual([
+      'SECRET',
+    ]);
+    expect(fieldset?.querySelector('.hint')?.textContent).toContain('klucze API');
+  });
+
+  it('stores secrets as switched off', async () => {
+    await mountCategories(panel);
+
+    boxes(panel)
+      .find((box) => box.value === 'SECRET')
+      ?.click();
+    await flush();
+
+    expect(await getDisabledCategories()).toEqual(['SECRET']);
+  });
+
   it('shows the stored state and stores an unchecked type', async () => {
     await setDisabledCategories(['DATE']);
     await mountCategories(panel);
@@ -198,6 +222,11 @@ describe('mountCategories in English', () => {
     );
     const legends = [...panel.querySelectorAll('legend')].map((legend) => legend.textContent);
     expect(legends).toContain('People and companies');
+    expect(legends).toContain('Secrets and API keys');
+    const secrets = boxes(panel)
+      .find((box) => box.value === 'SECRET')
+      ?.closest('fieldset');
+    expect(secrets?.querySelector('.hint')?.textContent).toContain('API keys');
     expect(legends.at(-1)).toBe('Own words');
     const person = panel.querySelector('.mode-switch[data-type="PERSON"]');
     expect(person?.getAttribute('aria-label')).toBe('Person: replace by default with');

@@ -355,6 +355,11 @@ fieldset.categories legend {
   font-weight: 600;
 }
 
+fieldset.categories .hint {
+  grid-column: 1 / -1;
+  margin: 2px 0 4px;
+}
+
 label.category {
   display: flex;
   align-items: center;

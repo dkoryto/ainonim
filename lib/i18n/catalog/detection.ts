@@ -43,6 +43,7 @@ export default area(
       contact: 'Kontakt',
       places: 'Adresy i miejsca',
       finance: 'Finanse',
+      secrets: 'Sekrety i klucze API',
       dates: 'Daty',
       technical: 'Techniczne',
       other: 'Inne',
@@ -64,6 +65,9 @@ export default area(
         '<OSOBA_1>, odpowiedź czatu da się odtworzyć) albo „ogólnie” (np. [osoba]). Od tego ' +
         'zaczyna przełącznik w panelu przy polu i tak maskuje maskowanie automatyczne.',
       ownWords: 'Własne słowa',
+      secretsHint:
+        'Hasła, klucze API, tokeny, klucze prywatne i hasła w adresach baz danych. ' +
+        'Odznaczone trafiają do czatu jawnie.',
       selectAll: 'Zaznacz wszystkie',
       deselectAll: 'Odznacz wszystkie',
       saveError: 'Nie udało się zapisać ustawień kategorii.',
@@ -172,6 +176,7 @@ export default area(
       contact: 'Contact',
       places: 'Addresses and places',
       finance: 'Finance',
+      secrets: 'Secrets and API keys',
       dates: 'Dates',
       technical: 'Technical',
       other: 'Other',
@@ -193,6 +198,9 @@ export default area(
         '(e.g. <OSOBA_1>, so the chat reply can be restored) or “general” (e.g. [person]). The ' +
         'switch in the panel next to the field starts from this, and automatic masking uses it.',
       ownWords: 'Own words',
+      secretsHint:
+        'Passwords, API keys, tokens, private keys and passwords in database URLs. ' +
+        'Unchecked, they reach the chat in clear.',
       selectAll: 'Select all',
       deselectAll: 'Deselect all',
       saveError: 'Could not save the category settings.',
