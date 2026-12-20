@@ -5,29 +5,7 @@ wersje: [SemVer](https://semver.org/lang/pl/).
 
 ## [Unreleased]
 
-### Dodane
-
-- Więcej rodzajów sekretów: tymczasowe klucze AWS (`ASIA…`), sekrety webhooków Stripe, tokeny npm,
-  Hugging Face, SendGrid, Twilio, Telegram, DigitalOcean i Shopify, webhooki Discorda, klucze w
-  connection stringach Azure (`AccountKey=`, `SharedAccessKey=`) oraz sole i „pieprz” w plikach
-  ustawień (`SESSION_SALT=`). Maskowane jako `<SEKRET_n>`, jak pozostałe sekrety.
-- Osobna grupa „Sekrety i klucze API” w zakładce „Kategorie”, z opisem, co obejmuje. Sekrety
-  były dotąd schowane w grupie „Techniczne”.
-
-### Poprawione
-
-- Wyłączona kategoria nie przepuszcza już danych z innych kategorii. Wyłączone kategorie były
-  pomijane dopiero po analizie, więc wartość odczytana jako jej część znikała razem z nią: przy
-  wyłączonym „e-mailu” hasło w adresie bazy danych (`postgres://app:hasło@serwer`) trafiało do
-  pola jawnie. Teraz wyłączonych kategorii w ogóle się nie wykrywa, a hasło jest maskowane jako
-  sekret.
-- Odwołania do sekretów w kodzie i szablonach nie są już maskowane jako sekrety: zmienne
-  (`${DB_PASSWORD}`, `$DB_PASSWORD`, `%DB_PASSWORD%`), szablony (`{{ db_password }}`), miejsca do
-  uzupełnienia (`<twój token>`), odczyty zmiennych środowiskowych (`os.environ['API_KEY']`,
-  `process.env.TOKEN`, `os.getenv(…)`) i puste wartości (`password: null`). Zakrywały kod, a nie
-  ukrywały żadnego hasła.
-
-## [0.8.0] - 2026-12-17
+## [0.8.0] - 2026-12-18
 
 ### Dodane
 
@@ -41,6 +19,12 @@ wersje: [SemVer](https://semver.org/lang/pl/).
   uda, nic nie zostaje wklejone; ponowne wklejenie w ciągu 5 s wkleja tekst bez maskowania.
 - Skrót „Zamaskuj pole”: Alt+Shift+M (macOS: Ctrl+Shift+M) maskuje pole, w którym piszesz, także
   na stronach przechwytujących klawisze. Zakładka „Ogólne” pokazuje aktualny skrót.
+- Więcej rodzajów sekretów: tymczasowe klucze AWS (`ASIA…`), sekrety webhooków Stripe, tokeny npm,
+  Hugging Face, SendGrid, Twilio, Telegram, DigitalOcean i Shopify, webhooki Discorda, klucze w
+  connection stringach Azure (`AccountKey=`, `SharedAccessKey=`) oraz sole i „pieprz” w plikach
+  ustawień (`SESSION_SALT=`). Maskowane jako `<SEKRET_n>`, jak pozostałe sekrety.
+- Osobna grupa „Sekrety i klucze API” w zakładce „Kategorie”, z opisem, co obejmuje. Sekrety
+  były dotąd schowane w grupie „Techniczne”.
 
 ### Poprawione
 
@@ -48,6 +32,16 @@ wersje: [SemVer](https://semver.org/lang/pl/).
   początku ładowania (skrypt w `<head>`): skrypt treści startuje przy `document_start`.
 - Po zmianie języka interfejsu ikona przy polu, panel i legendy przerysowują się w nowym języku
   bez przeładowania strony.
+- Wyłączona kategoria nie przepuszcza już danych z innych kategorii. Wyłączone kategorie były
+  pomijane dopiero po analizie, więc wartość odczytana jako jej część znikała razem z nią: przy
+  wyłączonym „e-mailu” hasło w adresie bazy danych (`postgres://app:hasło@serwer`) trafiało do
+  pola jawnie. Teraz wyłączonych kategorii w ogóle się nie wykrywa, a hasło jest maskowane jako
+  sekret.
+- Odwołania do sekretów w kodzie i szablonach nie są już maskowane jako sekrety: zmienne
+  (`${DB_PASSWORD}`, `$DB_PASSWORD`, `%DB_PASSWORD%`), szablony (`{{ db_password }}`), miejsca do
+  uzupełnienia (`<twój token>`), odczyty zmiennych środowiskowych (`os.environ['API_KEY']`,
+  `process.env.TOKEN`, `os.getenv(…)`) i puste wartości (`password: null`). Zakrywały kod, a nie
+  ukrywały żadnego hasła.
 
 ## [0.7.1] - 2026-12-03
 
